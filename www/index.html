@@ -73,6 +73,13 @@
     }
     .override-banner.visible { display: flex; }
 
+    .plc-offline-banner {
+      display: none; align-items: center; justify-content: space-between; gap: 10px;
+      background: rgba(239, 68, 68, 0.14); border: 1px solid rgba(239, 68, 68, 0.4);
+      padding: 10px 12px; border-radius: 12px; font-size: 12px; color: #fca5a5;
+    }
+    .plc-offline-banner.visible { display: flex; }
+
     .state-stepper {
       display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px;
       background: var(--bg-surface); padding: 7px; border-radius: 14px; border: 1px solid var(--border-subtle);
@@ -254,6 +261,10 @@
           <button class="btn btn-warn" style="padding: 5px 9px; font-size: 11px;" onclick="releaseOverride()">Release</button>
         </div>
 
+        <div class="plc-offline-banner" id="plc-offline-banner">
+          <span>🛑 <strong>Auto-PLC Offline:</strong> Automated flood mitigation disabled.</span>
+        </div>
+
         <div class="state-stepper">
           <button class="step-chip active" onclick="forceStateJump(0)"><span class="step-num">1</span><span class="step-name">Normal</span></button>
           <button class="step-chip" onclick="forceStateJump(1)"><span class="step-num">2</span><span class="step-name">Thresh</span></button>
@@ -271,14 +282,14 @@
             <div class="tank-overlay-pct">
               <span class="tank-pct-val" id="tank-pct">42.0%</span>
               <span class="tank-pct-meters" id="tank-meters">3.15m / 7.5m</span>
-              <span class="tank-net-rate" id="tank-rate">0.0%/s</span>
+              <span class="tank-net-rate" id="tank-rate">0.00%/s</span>
             </div>
           </div>
 
           <div class="tank-info">
             <span class="state-badge-tag" id="dash-type">IDLE / TELEMETRY</span>
             <h2 class="state-heading" id="dash-title">1. Normal Monitoring</h2>
-            <p class="state-summary" id="dash-desc">Baseline polling active. Pumps auto-cutoff at 10% dry-run floor; spillway drains down to 0%.</p>
+            <p class="state-summary" id="dash-desc">Equilibrium at 42% (15% gate balances 0.24%/s stream inflow). Pumps auto-cutoff at 10% dry-run floor.</p>
 
             <div class="scrubber-box">
               <div class="scrubber-header">
@@ -304,9 +315,9 @@
           </div>
 
           <div class="tele-card">
-            <div class="tele-top"><span>Storm Inflow</span><span>🌧️</span></div>
-            <div class="tele-val" id="tele-inflow">0.0%/s</div>
-            <div class="tele-sub" id="tele-inflow-sub">Dry Weather</div>
+            <div class="tele-top"><span>Stream Inflow</span><span>🌧️</span></div>
+            <div class="tele-val" id="tele-inflow">0.24%/s</div>
+            <div class="tele-sub" id="tele-inflow-sub">Base Stream</div>
           </div>
 
           <div class="tele-card">
@@ -360,7 +371,7 @@
           <div style="display: flex; justify-content: space-between; align-items: center;">
             <div>
               <div style="font-weight: 700; font-size: 14px;">Main Spillway Aperture</div>
-              <div style="font-size: 11.5px; color: var(--text-secondary);">Gravity drain (-1.6%/s max); auto-seals at 0% empty</div>
+              <div style="font-size: 11.5px; color: var(--text-secondary);">Hydrostatic gravity drain (-1.6%/s max); drains to 0%</div>
             </div>
             <span id="gate-pct-label" style="font-family: var(--font-mono); font-size: 18px; font-weight: 700; color: var(--accent-blue);">15%</span>
           </div>
@@ -431,20 +442,20 @@
       {
         id: 0, short: "S1: NORMAL", title: "1. Normal Monitoring", type: "IDLE / TELEMETRY", severity: "normal",
         transitionNote: "Water > 80% triggers Threshold",
-        desc: "Normal baseline. Auto-PLC keeps pumps off and spillway at 15% unless Manual Override is active.",
-        code: `// State 1: Normal Baseline\nif (!manualOverride) {\n  Pumps.setAll(false);\n  SluiceGate.setAperture(15);\n}\nif (waterPct > 80) transitionTo('THRESHOLD');`
+        desc: "Normal baseline. 15% spillway gate naturally balances base stream inflow at 42% equilibrium unless overridden.",
+        code: `// State 1: Normal Baseline\nif (!manualOverride && autoPLC) {\n  Pumps.setAll(false);\n  SluiceGate.setAperture(15);\n}\nif (waterPct > 80) transitionTo('THRESHOLD');`
       },
       {
         id: 1, short: "S2: THRESHOLD", title: "2. Threshold Exceeded", type: "DECISION GATEWAY", severity: "warn",
         transitionNote: "Water > 85% Actuates | <= 75% Normal",
         desc: "Warning threshold (80%) breached. Auto-PLC runs 1 lead pump and opens spillway to 40%; drops back to Normal if water <= 75%.",
-        code: `// State 2: Threshold Warning (with Hysteresis)\nif (!manualOverride) {\n  Pumps.setLead(true);\n  SluiceGate.setAperture(40);\n}\nif (waterPct > 85) transitionTo('ACTUATION');\nelse if (waterPct <= 75) transitionTo('NORMAL');`
+        code: `// State 2: Threshold Warning (with Hysteresis)\nif (!manualOverride && autoPLC) {\n  Pumps.setLead(true);\n  SluiceGate.setAperture(40);\n}\nif (waterPct > 85) transitionTo('ACTUATION');\nelse if (waterPct <= 75) transitionTo('NORMAL');`
       },
       {
         id: 2, short: "S3: ACTUATION", title: "3. Automated Mitigation", type: "SYSTEM ACTUATION", severity: "crit",
         transitionNote: "Water >= 90% Dispatch | < 50% Reset",
         desc: "Critical flood surge! Auto-PLC engages all 4 drainage pumps (5,400 L/s) and opens spillway to 85% to shed volume.",
-        code: `// State 3: Max Mitigation\nif (!manualOverride) {\n  Pumps.startAll(); // -2.2%/sec outflow\n  SluiceGate.setAperture(85);\n}\nif (waterPct < 50) transitionTo('RECOVERY');`
+        code: `// State 3: Max Mitigation\nif (!manualOverride && autoPLC) {\n  Pumps.startAll(); // -2.2%/sec outflow\n  SluiceGate.setAperture(85);\n}\nif (waterPct < 50) transitionTo('RECOVERY');`
       },
       {
         id: 3, short: "S4: DISPATCH", title: "4. Human Response", type: "PUBLIC SAFETY & DISPATCH", severity: "crit",
@@ -456,7 +467,7 @@
         id: 4, short: "S5: RECOVERY", title: "5. Post-Event Reset", type: "RECOVERY & ARCHIVE", severity: "normal",
         transitionNote: "Water <= 45% returns to Normal",
         desc: "Basin drained below 50% safe line. Auto-PLC ramps down pumps and resets spillway to 15%.",
-        code: `// State 5: Safe Recovery\nif (!manualOverride) {\n  Pumps.setAll(false);\n  SluiceGate.setAperture(15);\n}`
+        code: `// State 5: Safe Recovery\nif (!manualOverride && autoPLC) {\n  Pumps.setAll(false);\n  SluiceGate.setAperture(15);\n}`
       }
     ];
 
@@ -527,7 +538,7 @@
 
       const activePumps = pumpStates.filter(Boolean).length;
       const meters = ((waterPct / 100) * 7.5).toFixed(2);
-      const body = `🚨 HYDROGUARD FLOOD ALERT (${STATES[currentIdx].short})\nHi ${name}, Sector-04 basin is at ${waterPct.toFixed(1)}% (${meters}m / 7.5m).\nPumps Active: ${activePumps}/4 | Spillway: ${gatePct}%\nMode: ${manualOverride ? 'MANUAL OVERRIDE' : 'AUTO-PLC'}`;
+      const body = `🚨 HYDROGUARD FLOOD ALERT (${STATES[currentIdx].short})\nHi ${name}, Sector-04 basin is at ${waterPct.toFixed(1)}% (${meters}m / 7.5m).\nPumps Active: ${activePumps}/4 | Spillway: ${gatePct}%\nMode: ${manualOverride ? 'MANUAL OVERRIDE' : (autoPLC ? 'AUTO-PLC' : 'PLC OFFLINE')}`;
 
       addLog(`Dispatched ${channel.toUpperCase()} alert to ${name} (${rawPhone})`, true);
       showToast(`Opening ${channel.toUpperCase()} for ${name}...`);
@@ -552,22 +563,16 @@
         pumpStates = [true, true, true, true];
         gatePct = 85;
       }
-      // Enforce dry-run safety even on state jump
       if (waterPct <= 10) {
         pumpStates = [false, false, false, false];
       }
     }
 
     function enforceSafetyInterlocks() {
-      // 1. Dry-run pump cutoff at <= 10% water level
       if (waterPct <= 10 && pumpStates.some(Boolean)) {
         pumpStates = [false, false, false, false];
         addLog('SAFETY INTERLOCK: Dry-run cutoff (<=10%) tripped all pumps OFF.', true);
         showToast('🛡️ Dry-Run Interlock: Pumps shut OFF at 10%');
-      }
-      // 2. Auto-seal spillway gate when basin reaches 0.0% empty
-      if (waterPct <= 0.05 && gatePct > 0 && manualOverride) {
-        waterPct = 0.0;
       }
     }
 
@@ -581,7 +586,6 @@
       } else if (waterPct > 80) {
         nextIdx = 1;
       } else if (currentIdx === 1 && waterPct <= 75) {
-        // Bi-directional recovery when water drops back below warning hysteresis
         nextIdx = 0;
       } else if ((currentIdx === 2 || currentIdx === 3) && waterPct < 50) {
         nextIdx = 4;
@@ -601,39 +605,34 @@
       }
     }
 
-    // 500ms Closed-Loop Hydraulic Physics Tick
+    // 500ms Closed-Loop Hydrostatic Physics Tick
     setInterval(() => {
-      let inflow = 0.0;
+      let inflow = 0.24; // Natural base stream inflow (balances 15% gate at 42% depth)
       if (stormActive) {
         stormPhase++;
-        inflow = stormPhase < 22 ? 2.45 : 0.35;
+        inflow = stormPhase < 22 ? 2.45 : 0.45;
       }
 
       let outflow = 0.0;
-      // Pumps only contribute outflow above the 10% intake sump floor
+      // 1. Pumps drain above 10% dry-run intake floor
       if (waterPct > 10) {
         pumpStates.forEach((on, i) => { if (on) outflow += PUMP_RATES[i]; });
       }
-      // Gravity spillway drains all the way down to 0.0%
-      if (waterPct > 0) {
-        outflow += (gatePct / 100) * 1.60;
+      // 2. Gravity spillway outflow scales with hydrostatic head pressure (water depth)
+      if (waterPct > 0 && gatePct > 0) {
+        const headFactor = 0.5 + (waterPct / 84.0); // equals 1.0 at 42% normal depth
+        outflow += (gatePct / 100) * 1.60 * headFactor;
       }
 
-      // Only apply movement when storm is active, pumps are running, or manual gate override is draining
-      const isActiveHydraulics = stormActive || pumpStates.some(Boolean) || (manualOverride && gatePct !== 15);
-      const effectiveInflow = stormActive ? inflow : 0.0;
-      const netDelta = isActiveHydraulics ? (effectiveInflow - outflow) : 0.0;
-
-      if (netDelta !== 0) {
-        waterPct = Math.max(0.0, Math.min(100.0, waterPct + netDelta * 0.5));
-      }
+      const netDelta = inflow - outflow;
+      waterPct = Math.max(0.0, Math.min(100.0, waterPct + netDelta * 0.5));
 
       enforceSafetyInterlocks();
       evaluateStateMachine();
-      renderAll(effectiveInflow, isActiveHydraulics ? outflow : 0.0);
+      renderAll(inflow, outflow);
     }, 500);
 
-    function renderAll(inflowRate = 0.0, outflowRate = 0.0) {
+    function renderAll(inflowRate = 0.24, outflowRate = 0.24) {
       const s = STATES[currentIdx];
       const net = inflowRate - outflowRate;
 
@@ -646,7 +645,7 @@
       document.getElementById('tank-meters').textContent = `${((waterPct / 100) * 7.5).toFixed(2)}m / 7.5m`;
       const rateEl = document.getElementById('tank-rate');
       rateEl.textContent = `${net >= 0 ? '+' : ''}${net.toFixed(2)}%/s`;
-      rateEl.style.color = net > 0.05 ? '#fca5a5' : net < -0.05 ? '#6ee7b7' : '#94a3b8';
+      rateEl.style.color = net > 0.03 ? '#fca5a5' : net < -0.03 ? '#6ee7b7' : '#94a3b8';
 
       document.getElementById('water-slider').value = Math.round(waterPct);
       document.getElementById('slider-readout').textContent = `${Math.round(waterPct)}%`;
@@ -656,10 +655,12 @@
       document.getElementById('header-pill-text').textContent = s.short;
 
       document.getElementById('override-banner').classList.toggle('visible', manualOverride);
-      document.getElementById('mode-subtitle').textContent = manualOverride ? 'MANUAL OVERRIDE • LOCKED' : (autoPLC ? 'AUTO-PLC MODE • SECTOR-04' : 'PLC PAUSED • SECTOR-04');
+      document.getElementById('plc-offline-banner').classList.toggle('visible', !autoPLC && !manualOverride);
+      document.getElementById('mode-subtitle').textContent = manualOverride ? 'MANUAL OVERRIDE • LOCKED' : (autoPLC ? 'AUTO-PLC MODE • SECTOR-04' : 'PLC OFFLINE • MANUAL ONLY');
+
       const oTag = document.getElementById('override-tag');
-      oTag.textContent = manualOverride ? 'MANUAL LOCKED' : 'AUTO-PLC';
-      oTag.style.color = manualOverride ? 'var(--status-warn)' : 'var(--status-normal)';
+      oTag.textContent = manualOverride ? 'MANUAL LOCKED' : (autoPLC ? 'AUTO-PLC' : 'PLC OFFLINE');
+      oTag.style.color = manualOverride ? 'var(--status-warn)' : (autoPLC ? 'var(--status-normal)' : 'var(--status-crit)');
 
       document.querySelectorAll('.step-chip').forEach((c, i) => c.classList.toggle('active', i === currentIdx));
       document.getElementById('dash-type').textContent = s.type;
@@ -672,10 +673,10 @@
       document.getElementById('tele-pumps-sub').textContent = waterPct <= 10 ? 'Dry-Run Cutoff (<=10%)' : `${totalLps.toLocaleString()} L/s Outflow`;
 
       document.getElementById('tele-gates').textContent = `${gatePct}% OPEN`;
-      document.getElementById('tele-gates-sub').textContent = gatePct === 0 ? 'Locked Closed' : `${((gatePct / 100) * 1.60).toFixed(2)}%/s Spill`;
+      document.getElementById('tele-gates-sub').textContent = gatePct === 0 ? 'Locked Closed' : `${outflowRate.toFixed(2)}%/s Total Outflow`;
 
       document.getElementById('tele-inflow').textContent = `${inflowRate.toFixed(2)}%/s`;
-      document.getElementById('tele-inflow-sub').textContent = stormActive ? (stormPhase < 22 ? 'Peak Cloudburst' : 'Receding Rain') : 'Dry Weather';
+      document.getElementById('tele-inflow-sub').textContent = stormActive ? (stormPhase < 22 ? 'Peak Cloudburst' : 'Receding Rain') : 'Base Stream';
 
       pumpStates.forEach((on, i) => {
         document.getElementById(`pump-${i}`).classList.toggle('running', on);
@@ -716,8 +717,12 @@
 
     function toggleAutoPLC(enabled) {
       autoPLC = enabled;
-      if (enabled && !manualOverride) applyAutoPLCActions(currentIdx);
-      showToast(enabled ? 'Auto-PLC Enabled' : 'Auto-PLC Paused');
+      if (enabled && !manualOverride) {
+        applyAutoPLCActions(currentIdx);
+      }
+      addLog(enabled ? 'Auto-PLC enabled.' : 'Auto-PLC switched OFFLINE (holding last actuator states).', !enabled);
+      showToast(enabled ? 'Auto-PLC Enabled' : 'Auto-PLC Offline (Manual Only)');
+      renderAll();
     }
 
     function toggleStormSim() {
