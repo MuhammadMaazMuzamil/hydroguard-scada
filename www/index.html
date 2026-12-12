@@ -4,18 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#090d16" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>HydroGuard SCADA — Flood Response</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <title>HydroGuard SCADA — Closed-Loop Control</title>
   <style>
     :root {
       --bg-base: #090d16;
       --bg-surface: #111827;
       --bg-elevated: #1e293b;
-      --bg-glass: rgba(17, 24, 39, 0.85);
+      --bg-glass: rgba(17, 24, 39, 0.88);
       --border-subtle: rgba(148, 163, 184, 0.14);
       --border-strong: rgba(148, 163, 184, 0.28);
       --text-primary: #f8fafc;
@@ -29,764 +24,213 @@
       --status-warn-bg: rgba(245, 158, 11, 0.15);
       --status-crit: #ef4444;
       --status-crit-bg: rgba(239, 68, 68, 0.16);
-      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      --font-mono: 'JetBrains Mono', monospace;
+      --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
       --safe-bottom: env(safe-area-inset-bottom, 16px);
     }
 
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-      user-select: none;
-    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+    html, body { margin: 0; padding: 0; background-color: #05070c; color: var(--text-primary); font-family: var(--font-sans); height: 100%; overflow: hidden; }
 
-    html, body {
-      margin: 0;
-      padding: 0;
-      background-color: #05070c;
-      color: var(--text-primary);
-      font-family: var(--font-sans);
-      height: 100%;
-      overflow: hidden;
-    }
-
-    /* Mobile App Shell (Centered on desktop, full-bleed on mobile) */
     .app-shell {
-      width: 100%;
-      max-width: 480px;
-      height: 100dvh;
-      margin: 0 auto;
-      background: var(--bg-base);
-      display: flex;
-      flex-direction: column;
-      position: relative;
-      border-left: 1px solid var(--border-subtle);
-      border-right: 1px solid var(--border-subtle);
-      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.8);
+      width: 100%; max-width: 480px; height: 100dvh; margin: 0 auto;
+      background: var(--bg-base); display: flex; flex-direction: column; position: relative;
+      border-left: 1px solid var(--border-subtle); border-right: 1px solid var(--border-subtle);
     }
 
-    /* Top App Bar */
     .top-bar {
-      padding: 14px 18px;
-      background: var(--bg-glass);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border-bottom: 1px solid var(--border-subtle);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      z-index: 20;
+      padding: 14px 18px; background: var(--bg-glass); backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border-subtle); display: flex; align-items: center; justify-content: space-between; z-index: 20;
     }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
+    .brand { display: flex; align-items: center; gap: 10px; }
     .brand-icon {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
+      width: 34px; height: 34px; border-radius: 10px;
       background: linear-gradient(135deg, #0284c7, #38bdf8);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 0 16px var(--accent-blue-glow);
+      display: flex; align-items: center; justify-content: center; box-shadow: 0 0 16px var(--accent-blue-glow);
     }
-
-    .brand-title {
-      font-size: 16px;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      margin: 0;
-      line-height: 1.1;
-    }
-
-    .brand-sub {
-      font-family: var(--font-mono);
-      font-size: 11px;
-      color: var(--text-secondary);
-      display: block;
-    }
+    .brand-title { font-size: 16px; font-weight: 700; margin: 0; line-height: 1.1; }
+    .brand-sub { font-family: var(--font-mono); font-size: 10.5px; color: var(--text-secondary); display: block; }
 
     .live-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 5px 10px;
-      border-radius: 999px;
-      font-family: var(--font-mono);
-      font-size: 11px;
-      font-weight: 600;
-      background: var(--status-normal-bg);
-      color: var(--status-normal);
-      border: 1px solid rgba(16, 185, 129, 0.25);
-      transition: all 0.3s ease;
+      display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px;
+      font-family: var(--font-mono); font-size: 11px; font-weight: 700;
+      background: var(--status-normal-bg); color: var(--status-normal); border: 1px solid rgba(16, 185, 129, 0.25);
     }
+    .live-pill.warn { background: var(--status-warn-bg); color: var(--status-warn); border-color: rgba(245, 158, 11, 0.3); }
+    .live-pill.crit { background: var(--status-crit-bg); color: var(--status-crit); border-color: rgba(239, 68, 68, 0.35); }
+    .pulse-dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; animation: pulse 1.6s infinite; }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
 
-    .live-pill.warn {
-      background: var(--status-warn-bg);
-      color: var(--status-warn);
-      border-color: rgba(245, 158, 11, 0.3);
-    }
+    .views-container { flex: 1; overflow-y: auto; padding: 14px 16px 96px 16px; }
+    .tab-view { display: none; flex-direction: column; gap: 14px; }
+    .tab-view.active { display: flex; }
 
-    .live-pill.crit {
-      background: var(--status-crit-bg);
-      color: var(--status-crit);
-      border-color: rgba(239, 68, 68, 0.35);
+    /* Override Banner */
+    .override-banner {
+      display: none; align-items: center; justify-content: space-between; gap: 10px;
+      background: rgba(245, 158, 11, 0.14); border: 1px solid rgba(245, 158, 11, 0.4);
+      padding: 10px 12px; border-radius: 12px; font-size: 12px; color: #fcd34d;
     }
-
-    .pulse-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: currentColor;
-      animation: pulse 1.8s infinite;
-    }
-
-    @keyframes pulse {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.4; transform: scale(0.8); }
-    }
-
-    /* Scrollable View Container */
-    .views-container {
-      flex: 1;
-      overflow-y: auto;
-      padding: 16px 16px 96px 16px;
-      scroll-behavior: smooth;
-    }
-
-    .views-container::-webkit-scrollbar {
-      width: 4px;
-    }
-    .views-container::-webkit-scrollbar-thumb {
-      background: var(--border-strong);
-      border-radius: 999px;
-    }
-
-    .tab-view {
-      display: none;
-      flex-direction: column;
-      gap: 16px;
-      animation: fadeIn 0.22s ease-out;
-    }
-
-    .tab-view.active {
-      display: flex;
-    }
-
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
+    .override-banner.visible { display: flex; }
 
     /* State Stepper Strip */
     .state-stepper {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 6px;
-      background: var(--bg-surface);
-      padding: 8px;
-      border-radius: 14px;
-      border: 1px solid var(--border-subtle);
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px;
+      background: var(--bg-surface); padding: 7px; border-radius: 14px; border: 1px solid var(--border-subtle);
     }
-
     .step-chip {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 4px;
-      padding: 8px 4px;
-      border-radius: 10px;
-      background: transparent;
-      border: 1px solid transparent;
-      color: var(--text-muted);
-      cursor: pointer;
-      transition: all 0.2s ease;
+      display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 7px 4px;
+      border-radius: 10px; background: transparent; border: 1px solid transparent; color: var(--text-muted); cursor: pointer;
     }
-
-    .step-chip.active {
-      background: var(--bg-elevated);
-      border-color: var(--accent-blue);
-      color: var(--text-primary);
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
-    }
-
+    .step-chip.active { background: var(--bg-elevated); border-color: var(--accent-blue); color: var(--text-primary); }
     .step-num {
-      font-family: var(--font-mono);
-      font-size: 11px;
-      font-weight: 700;
-      width: 20px;
-      height: 20px;
-      border-radius: 6px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: rgba(148, 163, 184, 0.12);
+      font-family: var(--font-mono); font-size: 11px; font-weight: 700; width: 20px; height: 20px;
+      border-radius: 6px; display: flex; align-items: center; justify-content: center; background: rgba(148, 163, 184, 0.12);
     }
+    .step-chip.active .step-num { background: var(--accent-blue); color: #090d16; }
+    .step-name { font-size: 10px; font-weight: 600; }
 
-    .step-chip.active .step-num {
-      background: var(--accent-blue);
-      color: #090d16;
-    }
-
-    .step-name {
-      font-size: 10px;
-      font-weight: 600;
-      letter-spacing: 0.01em;
-    }
-
-    /* Reservoir Tank Visualization Card */
+    /* Tank Card */
     .tank-card {
-      background: var(--bg-surface);
-      border: 1px solid var(--border-subtle);
-      border-radius: 18px;
-      padding: 16px;
-      display: grid;
-      grid-template-columns: 118px 1fr;
-      gap: 16px;
-      align-items: center;
+      background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: 18px;
+      padding: 15px; display: grid; grid-template-columns: 116px 1fr; gap: 15px; align-items: center;
     }
-
     .tank-visual {
-      position: relative;
-      height: 172px;
-      border-radius: 14px;
-      background: #060911;
-      border: 2px solid var(--border-strong);
-      overflow: hidden;
-      display: flex;
-      align-items: flex-end;
+      position: relative; height: 184px; border-radius: 14px; background: #060911;
+      border: 2px solid var(--border-strong); overflow: hidden; display: flex; align-items: flex-end;
     }
-
-    /* Threshold Markers inside tank */
-    .threshold-line {
-      position: absolute;
-      left: 0;
-      right: 0;
-      border-top: 1px dashed rgba(239, 68, 68, 0.7);
-      z-index: 4;
-      pointer-events: none;
-    }
+    .threshold-line { position: absolute; left: 0; right: 0; border-top: 1px dashed rgba(239, 68, 68, 0.75); z-index: 4; }
     .threshold-line span {
-      position: absolute;
-      right: 4px;
-      top: -13px;
-      font-family: var(--font-mono);
-      font-size: 9px;
-      color: #fca5a5;
-      background: rgba(9, 13, 22, 0.8);
-      padding: 0 3px;
-      border-radius: 3px;
+      position: absolute; right: 4px; top: -13px; font-family: var(--font-mono); font-size: 9px;
+      color: #fca5a5; background: rgba(9, 13, 22, 0.85); padding: 0 3px; border-radius: 3px;
     }
-
-    .threshold-reset {
-      position: absolute;
-      left: 0;
-      right: 0;
-      border-top: 1px dashed rgba(16, 185, 129, 0.55);
-      z-index: 4;
-      pointer-events: none;
-    }
-    .threshold-reset span {
-      position: absolute;
-      right: 4px;
-      top: 2px;
-      font-family: var(--font-mono);
-      font-size: 9px;
-      color: #6ee7b7;
-    }
+    .threshold-reset { position: absolute; left: 0; right: 0; border-top: 1px dashed rgba(16, 185, 129, 0.6); z-index: 4; }
+    .threshold-reset span { position: absolute; right: 4px; top: 2px; font-family: var(--font-mono); font-size: 9px; color: #6ee7b7; }
 
     .water-fill {
-      width: 100%;
-      height: 42%;
-      background: linear-gradient(180deg, #38bdf8 0%, #0284c7 65%, #0369a1 100%);
-      transition: height 0.7s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.5s ease;
-      position: relative;
+      width: 100%; height: 42%; background: linear-gradient(180deg, #38bdf8 0%, #0284c7 65%, #0369a1 100%);
+      transition: height 0.45s ease-out, background 0.4s ease; position: relative;
     }
-
-    .water-fill.danger {
-      background: linear-gradient(180deg, #f87171 0%, #dc2626 65%, #991b1b 100%);
-    }
-
-    .water-fill.warning {
-      background: linear-gradient(180deg, #fbbf24 0%, #d97706 65%, #92400e 100%);
-    }
-
-    .water-wave {
-      position: absolute;
-      top: -6px;
-      left: 0;
-      width: 200%;
-      height: 12px;
-      background: radial-gradient(circle at 10px 6px, rgba(255,255,255,0.35) 4px, transparent 5px);
-      background-size: 20px 12px;
-      animation: waveMove 2.5s linear infinite;
-    }
-
-    @keyframes waveMove {
-      0% { transform: translateX(0); }
-      100% { transform: translateX(-20px); }
-    }
+    .water-fill.danger { background: linear-gradient(180deg, #f87171 0%, #dc2626 65%, #991b1b 100%); }
+    .water-fill.warning { background: linear-gradient(180deg, #fbbf24 0%, #d97706 65%, #92400e 100%); }
 
     .tank-overlay-pct {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      z-index: 5;
-      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85);
+      position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      z-index: 5; text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
     }
+    .tank-pct-val { font-family: var(--font-mono); font-size: 25px; font-weight: 700; line-height: 1; }
+    .tank-pct-meters { font-family: var(--font-mono); font-size: 11px; color: #e2e8f0; margin-top: 4px; }
+    .tank-net-rate { font-family: var(--font-mono); font-size: 10px; margin-top: 6px; padding: 2px 6px; border-radius: 4px; background: rgba(9, 13, 22, 0.75); }
 
-    .tank-pct-val {
-      font-family: var(--font-mono);
-      font-size: 26px;
-      font-weight: 700;
-      line-height: 1;
-    }
+    .tank-info { display: flex; flex-direction: column; gap: 8px; }
+    .state-badge-tag { font-family: var(--font-mono); font-size: 10px; font-weight: 700; color: var(--accent-blue); text-transform: uppercase; }
+    .state-heading { font-size: 17px; font-weight: 700; margin: 0; }
+    .state-summary { font-size: 12px; line-height: 1.42; color: var(--text-secondary); margin: 0; }
 
-    .tank-pct-meters {
-      font-family: var(--font-mono);
-      font-size: 11px;
-      color: #e2e8f0;
-      margin-top: 4px;
-    }
+    .scrubber-box { background: var(--bg-elevated); padding: 9px 11px; border-radius: 11px; display: flex; flex-direction: column; gap: 5px; }
+    .scrubber-header { display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 10px; color: var(--text-secondary); }
 
-    .tank-info {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .state-badge-tag {
-      font-family: var(--font-mono);
-      font-size: 10px;
-      font-weight: 600;
-      color: var(--accent-blue);
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-    }
-
-    .state-heading {
-      font-size: 18px;
-      font-weight: 700;
-      margin: 0;
-      letter-spacing: -0.01em;
-    }
-
-    .state-summary {
-      font-size: 12.5px;
-      line-height: 1.45;
-      color: var(--text-secondary);
-      margin: 0;
-    }
-
-    /* Interactive Level Scrubber */
-    .scrubber-box {
-      background: var(--bg-elevated);
-      padding: 10px 12px;
-      border-radius: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .scrubber-header {
-      display: flex;
-      justify-content: space-between;
-      font-family: var(--font-mono);
-      font-size: 10px;
-      color: var(--text-secondary);
-    }
-
-    input[type="range"].water-slider {
-      -webkit-appearance: none;
-      width: 100%;
-      height: 6px;
-      border-radius: 999px;
-      background: #0f172a;
-      outline: none;
-    }
-
+    input[type="range"].water-slider { -webkit-appearance: none; width: 100%; height: 6px; border-radius: 999px; background: #0f172a; outline: none; }
     input[type="range"].water-slider::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      width: 18px;
-      height: 18px;
-      border-radius: 50%;
-      background: var(--accent-blue);
-      cursor: pointer;
-      box-shadow: 0 0 10px var(--accent-blue-glow);
-      border: 2px solid #fff;
+      -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%;
+      background: var(--accent-blue); cursor: pointer; border: 2px solid #fff;
     }
 
-    /* 2x2 Telemetry Grid */
-    .telemetry-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
+    /* Telemetry Grid */
+    .telemetry-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .tele-card { background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 5px; }
+    .tele-top { display: flex; align-items: center; justify-content: space-between; color: var(--text-secondary); font-size: 10.5px; font-weight: 700; text-transform: uppercase; }
+    .tele-val { font-family: var(--font-mono); font-size: 14px; font-weight: 700; color: var(--text-primary); }
+    .tele-sub { font-size: 11px; color: var(--text-muted); }
 
-    .tele-card {
-      background: var(--bg-surface);
-      border: 1px solid var(--border-subtle);
-      border-radius: 14px;
-      padding: 12px 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .tele-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      color: var(--text-secondary);
-      font-size: 11px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-    }
-
-    .tele-val {
-      font-family: var(--font-mono);
-      font-size: 14px;
-      font-weight: 700;
-      color: var(--text-primary);
-    }
-
-    .tele-sub {
-      font-size: 11px;
-      color: var(--text-muted);
-    }
-
-    /* Action Bar Card */
+    /* Controls & Inputs */
     .sim-bar {
-      background: var(--bg-surface);
-      border: 1px solid var(--border-subtle);
-      border-radius: 16px;
-      padding: 12px 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
+      background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: 16px;
+      padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
     }
-
-    .btn-group {
-      display: flex;
-      gap: 8px;
-    }
-
     .btn {
-      border: 1px solid var(--border-strong);
-      background: var(--bg-elevated);
-      color: var(--text-primary);
-      font-family: var(--font-sans);
-      font-size: 13px;
-      font-weight: 600;
-      padding: 10px 14px;
-      border-radius: 12px;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      transition: transform 0.1s ease, background 0.2s ease;
+      border: 1px solid var(--border-strong); background: var(--bg-elevated); color: var(--text-primary);
+      font-family: var(--font-sans); font-size: 12.5px; font-weight: 600; padding: 9px 13px;
+      border-radius: 11px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
     }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: var(--accent-blue); color: #090d16; border-color: transparent; }
+    .btn-danger { background: var(--status-crit-bg); color: #fca5a5; border-color: rgba(239, 68, 68, 0.4); }
+    .btn-warn { background: var(--status-warn-bg); color: #fcd34d; border-color: rgba(245, 158, 11, 0.4); }
 
-    .btn:active {
-      transform: scale(0.96);
-    }
-
-    .btn-primary {
-      background: var(--accent-blue);
-      color: #090d16;
-      border-color: transparent;
-    }
-
-    .btn-danger {
-      background: var(--status-crit-bg);
-      color: #fca5a5;
-      border-color: rgba(239, 68, 68, 0.35);
-    }
-
-    /* Toggle Switch */
-    .switch-wrap {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--text-secondary);
-      cursor: pointer;
-    }
-
-    .switch-wrap input {
-      display: none;
-    }
-
-    .switch-track {
-      width: 44px;
-      height: 24px;
-      background: var(--bg-elevated);
-      border: 1px solid var(--border-strong);
-      border-radius: 999px;
-      position: relative;
-      transition: background 0.25s ease;
-    }
-
+    .switch-wrap { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; color: var(--text-secondary); cursor: pointer; }
+    .switch-wrap input { display: none; }
+    .switch-track { width: 44px; height: 24px; background: var(--bg-elevated); border: 1px solid var(--border-strong); border-radius: 999px; position: relative; }
     .switch-track::after {
-      content: '';
-      position: absolute;
-      top: 2px;
-      left: 2px;
-      width: 18px;
-      height: 18px;
-      border-radius: 50%;
-      background: var(--text-secondary);
-      transition: transform 0.25s ease, background 0.25s ease;
+      content: ''; position: absolute; top: 2px; left: 2px; width: 18px; height: 18px;
+      border-radius: 50%; background: var(--text-secondary); transition: transform 0.25s ease;
     }
+    .switch-wrap input:checked + .switch-track { background: var(--accent-blue); border-color: var(--accent-blue); }
+    .switch-wrap input:checked + .switch-track::after { transform: translateX(20px); background: #090d16; }
 
-    .switch-wrap input:checked + .switch-track {
-      background: var(--accent-blue);
-      border-color: var(--accent-blue);
-    }
-
-    .switch-wrap input:checked + .switch-track::after {
-      transform: translateX(20px);
-      background: #090d16;
-    }
-
-    /* Hardware Controls View */
-    .section-title {
-      font-size: 13px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--text-secondary);
-      margin: 4px 0 0 2px;
-    }
-
-    .pump-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
+    .section-title { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-secondary); margin: 2px 0 0 2px; }
+    .pump-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .pump-card {
-      background: var(--bg-surface);
-      border: 1px solid var(--border-subtle);
-      border-radius: 14px;
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      cursor: pointer;
-      transition: border-color 0.2s ease, background 0.2s ease;
+      background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: 14px;
+      padding: 13px; display: flex; flex-direction: column; gap: 8px; cursor: pointer;
     }
+    .pump-card.running { border-color: var(--accent-blue); background: rgba(56, 189, 248, 0.08); }
+    .pump-header { display: flex; justify-content: space-between; align-items: center; }
+    .pump-name { font-weight: 700; font-size: 14px; }
+    .pump-badge { font-family: var(--font-mono); font-size: 10px; padding: 3px 7px; border-radius: 6px; background: var(--bg-elevated); color: var(--text-secondary); }
+    .pump-card.running .pump-badge { background: var(--accent-blue); color: #090d16; font-weight: 700; }
 
-    .pump-card.running {
-      border-color: var(--accent-blue);
-      background: rgba(56, 189, 248, 0.07);
+    .gate-card { background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: 16px; padding: 15px; display: flex; flex-direction: column; gap: 11px; }
+
+    .input-field {
+      width: 100%; background: #060911; border: 1px solid var(--border-strong); color: var(--text-primary);
+      padding: 10px 12px; border-radius: 10px; font-family: var(--font-mono); font-size: 13px; outline: none; user-select: text;
     }
+    .input-field:focus { border-color: var(--accent-blue); }
 
-    .pump-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .pump-name {
-      font-weight: 700;
-      font-size: 14px;
-    }
-
-    .pump-badge {
-      font-family: var(--font-mono);
-      font-size: 10px;
-      padding: 3px 7px;
-      border-radius: 6px;
-      background: var(--bg-elevated);
-      color: var(--text-secondary);
-    }
-
-    .pump-card.running .pump-badge {
-      background: var(--accent-blue);
-      color: #090d16;
-      font-weight: 700;
-    }
-
-    .gate-card {
-      background: var(--bg-surface);
-      border: 1px solid var(--border-subtle);
-      border-radius: 16px;
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    /* State Machine Topology View */
-    .flow-list {
-      display: flex;
-      flex-direction: column;
-      gap: 0;
-    }
-
+    /* Flow & Logs */
+    .flow-list { display: flex; flex-direction: column; }
     .flow-node-card {
-      background: var(--bg-surface);
-      border: 1px solid var(--border-subtle);
-      border-radius: 14px;
-      padding: 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      cursor: pointer;
-      transition: all 0.2s ease;
+      background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: 14px;
+      padding: 13px; display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer;
     }
+    .flow-node-card.active { border-color: var(--accent-blue); background: rgba(56, 189, 248, 0.09); }
+    .flow-connector { display: flex; align-items: center; gap: 8px; padding: 5px 0 5px 22px; color: var(--text-muted); font-family: var(--font-mono); font-size: 11px; }
+    .flow-line { width: 2px; height: 16px; background: var(--border-strong); }
 
-    .flow-node-card.active {
-      border-color: var(--accent-blue);
-      background: rgba(56, 189, 248, 0.09);
-      box-shadow: 0 0 20px rgba(56, 189, 248, 0.12);
-    }
-
-    .flow-connector {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding: 6px 0 6px 24px;
-      color: var(--text-muted);
-      font-family: var(--font-mono);
-      font-size: 11px;
-    }
-
-    .flow-line {
-      width: 2px;
-      height: 18px;
-      background: var(--border-strong);
-    }
-
-    /* Terminal / Audit Logs View */
     .code-terminal {
-      background: #05080f;
-      border: 1px solid var(--border-subtle);
-      border-radius: 14px;
-      padding: 14px;
-      font-family: var(--font-mono);
-      font-size: 12px;
-      line-height: 1.55;
-      color: #e2e8f0;
-      overflow-x: auto;
+      background: #05080f; border: 1px solid var(--border-subtle); border-radius: 14px;
+      padding: 13px; font-family: var(--font-mono); font-size: 11.5px; line-height: 1.5; color: #e2e8f0; overflow-x: auto;
     }
+    .log-feed { display: flex; flex-direction: column; gap: 8px; }
+    .log-entry { background: var(--bg-surface); border-left: 3px solid var(--accent-blue); border-radius: 8px; padding: 9px 12px; font-size: 12px; display: flex; flex-direction: column; gap: 2px; }
+    .log-entry.alert { border-left-color: var(--status-crit); }
+    .log-time { font-family: var(--font-mono); font-size: 10px; color: var(--text-muted); }
 
-    .log-feed {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .log-entry {
-      background: var(--bg-surface);
-      border-left: 3px solid var(--accent-blue);
-      border-radius: 8px;
-      padding: 10px 12px;
-      font-size: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-    }
-
-    .log-entry.alert {
-      border-left-color: var(--status-crit);
-    }
-
-    .log-time {
-      font-family: var(--font-mono);
-      font-size: 10px;
-      color: var(--text-muted);
-    }
-
-    /* Bottom Navigation Bar */
+    /* Bottom Nav */
     .bottom-nav {
-      position: absolute;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      background: var(--bg-glass);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border-top: 1px solid var(--border-subtle);
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      padding: 8px 6px calc(8px + var(--safe-bottom)) 6px;
-      z-index: 30;
+      position: absolute; bottom: 0; left: 0; right: 0; background: var(--bg-glass); backdrop-filter: blur(16px);
+      border-top: 1px solid var(--border-subtle); display: grid; grid-template-columns: repeat(4, 1fr);
+      padding: 8px 6px calc(8px + var(--safe-bottom)) 6px; z-index: 30;
     }
-
     .nav-item {
-      background: transparent;
-      border: none;
-      color: var(--text-muted);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 4px;
-      padding: 6px 4px;
-      font-family: var(--font-sans);
-      font-size: 11px;
-      font-weight: 600;
-      cursor: pointer;
-      border-radius: 10px;
-      transition: color 0.2s ease;
+      background: transparent; border: none; color: var(--text-muted); display: flex; flex-direction: column;
+      align-items: center; gap: 4px; padding: 5px 4px; font-size: 11px; font-weight: 600; cursor: pointer;
     }
+    .nav-item.active { color: var(--accent-blue); }
+    .nav-item svg { width: 20px; height: 20px; stroke-width: 2; }
 
-    .nav-item.active {
-      color: var(--accent-blue);
-    }
-
-    .nav-item svg {
-      width: 20px;
-      height: 20px;
-      stroke-width: 2;
-    }
-
-    /* Toast Notification */
     .toast {
-      position: absolute;
-      top: 72px;
-      left: 16px;
-      right: 16px;
-      background: #1e293b;
-      border: 1px solid var(--accent-blue);
-      color: #fff;
-      padding: 12px 14px;
-      border-radius: 12px;
-      font-size: 12.5px;
-      font-weight: 500;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6);
-      transform: translateY(-20px);
-      opacity: 0;
-      pointer-events: none;
-      transition: all 0.28s ease;
-      z-index: 50;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
+      position: absolute; top: 70px; left: 16px; right: 16px; background: #1e293b; border: 1px solid var(--accent-blue);
+      color: #fff; padding: 11px 14px; border-radius: 12px; font-size: 12.5px; font-weight: 500;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65); transform: translateY(-20px); opacity: 0; pointer-events: none; transition: all 0.25s ease; z-index: 50;
     }
-
-    .toast.show {
-      transform: translateY(0);
-      opacity: 1;
-    }
+    .toast.show { transform: translateY(0); opacity: 1; }
   </style>
 </head>
 <body>
   <div class="app-shell">
-    <!-- Top Header -->
     <header class="top-bar">
       <div class="brand">
         <div class="brand-icon">
@@ -796,7 +240,7 @@
         </div>
         <div>
           <h1 class="brand-title">HydroGuard SCADA</h1>
-          <span class="brand-sub">SECTOR-04 BASIN TELEMETRY</span>
+          <span class="brand-sub" id="mode-subtitle">AUTO-PLC MODE • SECTOR-04</span>
         </div>
       </div>
       <div class="live-pill" id="header-pill">
@@ -805,169 +249,113 @@
       </div>
     </header>
 
-    <!-- Toast Banner -->
-    <div class="toast" id="toast-banner">
-      <span id="toast-msg">System initialized</span>
-      <span style="font-family: var(--font-mono); font-size: 10px; color: var(--accent-blue);">ACK</span>
-    </div>
+    <div class="toast" id="toast-banner"><span id="toast-msg">System Ready</span></div>
 
-    <!-- Main Scrollable Views -->
     <main class="views-container">
-
-      <!-- TAB 1: DASHBOARD -->
+      <!-- TAB 1: MONITOR -->
       <section class="tab-view active" id="view-dashboard">
-        <!-- 5-Stage Quick Selector -->
-        <div class="state-stepper" id="stepper-bar">
-          <button class="step-chip active" onclick="selectState(0)">
-            <span class="step-num">1</span>
-            <span class="step-name">Normal</span>
-          </button>
-          <button class="step-chip" onclick="selectState(1)">
-            <span class="step-num">2</span>
-            <span class="step-name">Thresh</span>
-          </button>
-          <button class="step-chip" onclick="selectState(2)">
-            <span class="step-num">3</span>
-            <span class="step-name">Actuate</span>
-          </button>
-          <button class="step-chip" onclick="selectState(3)">
-            <span class="step-num">4</span>
-            <span class="step-name">Alert</span>
-          </button>
-          <button class="step-chip" onclick="selectState(4)">
-            <span class="step-num">5</span>
-            <span class="step-name">Reset</span>
-          </button>
+        <div class="override-banner" id="override-banner">
+          <span>⚠️ <strong>Manual Override Active:</strong> Auto-PLC locked out.</span>
+          <button class="btn btn-warn" style="padding: 5px 9px; font-size: 11px;" onclick="releaseOverride()">Release</button>
         </div>
 
-        <!-- Animated Water Reservoir Tank -->
+        <div class="state-stepper">
+          <button class="step-chip active" onclick="forceStateJump(0)"><span class="step-num">1</span><span class="step-name">Normal</span></button>
+          <button class="step-chip" onclick="forceStateJump(1)"><span class="step-num">2</span><span class="step-name">Thresh</span></button>
+          <button class="step-chip" onclick="forceStateJump(2)"><span class="step-num">3</span><span class="step-name">Actuate</span></button>
+          <button class="step-chip" onclick="forceStateJump(3)"><span class="step-num">4</span><span class="step-name">Alert</span></button>
+          <button class="step-chip" onclick="forceStateJump(4)"><span class="step-num">5</span><span class="step-name">Reset</span></button>
+        </div>
+
         <div class="tank-card">
           <div class="tank-visual">
-            <div class="threshold-line" style="bottom: 80%;">
-              <span>CRIT 80%</span>
-            </div>
-            <div class="threshold-reset" style="bottom: 50%;">
-              <span>SAFE 50%</span>
-            </div>
-            <div class="water-fill" id="water-fill" style="height: 42%;">
-              <div class="water-wave"></div>
-            </div>
+            <div class="threshold-line" style="bottom: 80%;"><span>CRIT 80%</span></div>
+            <div class="threshold-reset" style="bottom: 50%;"><span>SAFE 50%</span></div>
+            <div class="water-fill" id="water-fill" style="height: 42%;"></div>
             <div class="tank-overlay-pct">
-              <span class="tank-pct-val" id="tank-pct">42%</span>
+              <span class="tank-pct-val" id="tank-pct">42.0%</span>
               <span class="tank-pct-meters" id="tank-meters">3.15m / 7.5m</span>
+              <span class="tank-net-rate" id="tank-rate">0.0%/s</span>
             </div>
           </div>
 
           <div class="tank-info">
             <span class="state-badge-tag" id="dash-type">IDLE / TELEMETRY</span>
             <h2 class="state-heading" id="dash-title">1. Normal Monitoring</h2>
-            <p class="state-summary" id="dash-desc">
-              Hydraulic sensors polling every 5m over encrypted IoT gateway. Inflow steady.
-            </p>
+            <p class="state-summary" id="dash-desc">Baseline polling active. Toggle Storm Sim below to test live inflow vs. your pump/gate configuration.</p>
 
-            <!-- Interactive Water Level Simulator Slider -->
             <div class="scrubber-box">
               <div class="scrubber-header">
-                <span>SIMULATE WATER LEVEL</span>
+                <span>MANUAL LEVEL INJECT</span>
                 <span id="slider-readout" style="color: var(--accent-blue); font-weight: 700;">42%</span>
               </div>
-              <input type="range" min="15" max="98" value="42" class="water-slider" id="water-slider" oninput="handleWaterScrub(this.value)" />
+              <input type="range" min="10" max="100" value="42" class="water-slider" id="water-slider" oninput="manualLevelInject(this.value)" />
             </div>
           </div>
         </div>
 
-        <!-- 2x2 Live Telemetry Grid -->
         <div class="telemetry-grid">
           <div class="tele-card">
-            <div class="tele-top">
-              <span>Drainage Pumps</span>
-              <span>⚡</span>
-            </div>
+            <div class="tele-top"><span>Drainage Pumps</span><span>⚡</span></div>
             <div class="tele-val" id="tele-pumps">0 / 4 ACTIVE</div>
-            <div class="tele-sub" id="tele-pumps-sub">Standby Mode</div>
+            <div class="tele-sub" id="tele-pumps-sub">0 L/s Outflow</div>
           </div>
 
           <div class="tele-card">
-            <div class="tele-top">
-              <span>Sluice Gates</span>
-              <span>🚧</span>
-            </div>
+            <div class="tele-top"><span>Sluice Gates</span><span>🚧</span></div>
             <div class="tele-val" id="tele-gates">15% OPEN</div>
-            <div class="tele-sub" id="tele-gates-sub">Nominal Discharge</div>
+            <div class="tele-sub" id="tele-gates-sub">Gravity Spillway</div>
           </div>
 
           <div class="tele-card">
-            <div class="tele-top">
-              <span>Poll Interval</span>
-              <span>📡</span>
-            </div>
-            <div class="tele-val" id="tele-poll">300 sec</div>
-            <div class="tele-sub" id="tele-poll-sub">Encrypted MQTT</div>
+            <div class="tele-top"><span>Storm Inflow</span><span>🌧️</span></div>
+            <div class="tele-val" id="tele-inflow">0.0%/s</div>
+            <div class="tele-sub" id="tele-inflow-sub">Dry Weather</div>
           </div>
 
           <div class="tele-card">
-            <div class="tele-top">
-              <span>Public Alert</span>
-              <span>📢</span>
-            </div>
-            <div class="tele-val" id="tele-alert">CLEAR</div>
-            <div class="tele-sub" id="tele-alert-sub">No Active Broadcast</div>
+            <div class="tele-top"><span>Dispatch Target</span><span>📲</span></div>
+            <div class="tele-val" id="tele-alert">STANDBY</div>
+            <div class="tele-sub" id="tele-alert-sub">No Recipient Set</div>
           </div>
         </div>
 
-        <!-- Stepper & Auto-Play Controls -->
         <div class="sim-bar">
-          <div class="btn-group">
-            <button class="btn" onclick="stepState(-1)">◀ Prev</button>
-            <button class="btn btn-primary" onclick="stepState(1)">Next Stage ▶</button>
+          <div style="display: flex; gap: 8px;">
+            <button class="btn btn-primary" id="storm-btn" onclick="toggleStormSim()">🌧️ Start Storm Sim</button>
+            <button class="btn" onclick="resetBasin()">Reset</button>
           </div>
-
           <label class="switch-wrap">
-            <span>Auto</span>
-            <input type="checkbox" id="auto-toggle" onchange="toggleAutoSim(this.checked)" />
+            <span>Auto-PLC</span>
+            <input type="checkbox" id="plc-toggle" checked onchange="toggleAutoPLC(this.checked)" />
             <span class="switch-track"></span>
           </label>
         </div>
       </section>
 
-      <!-- TAB 2: HARDWARE ACTUATION & OVERRIDES -->
+      <!-- TAB 2: CONTROLS & DISPATCH -->
       <section class="tab-view" id="view-controls">
         <div style="display: flex; justify-content: space-between; align-items: center;">
-          <span class="section-title">High-Capacity Drainage Pumps</span>
-          <span id="override-tag" style="font-family: var(--font-mono); font-size: 11px; color: var(--accent-blue);">AUTO-LINKED</span>
+          <span class="section-title">Drainage Pumps (Manual Override)</span>
+          <span id="override-tag" style="font-family: var(--font-mono); font-size: 11px; color: var(--status-normal);">AUTO-PLC</span>
         </div>
 
-        <div class="pump-grid" id="pump-grid">
+        <div class="pump-grid">
           <div class="pump-card" id="pump-0" onclick="togglePump(0)">
-            <div class="pump-header">
-              <span class="pump-name">Pump Alpha</span>
-              <span class="pump-badge" id="pump-badge-0">OFF</span>
-            </div>
-            <span style="font-family: var(--font-mono); font-size: 11px; color: var(--text-secondary);">1,200 L/s • North Intake</span>
+            <div class="pump-header"><span class="pump-name">Pump Alpha</span><span class="pump-badge" id="pump-badge-0">OFF</span></div>
+            <span style="font-family: var(--font-mono); font-size: 11px; color: var(--text-secondary);">1,200 L/s (-0.45%/s)</span>
           </div>
-
           <div class="pump-card" id="pump-1" onclick="togglePump(1)">
-            <div class="pump-header">
-              <span class="pump-name">Pump Bravo</span>
-              <span class="pump-badge" id="pump-badge-1">OFF</span>
-            </div>
-            <span style="font-family: var(--font-mono); font-size: 11px; color: var(--text-secondary);">1,200 L/s • North Intake</span>
+            <div class="pump-header"><span class="pump-name">Pump Bravo</span><span class="pump-badge" id="pump-badge-1">OFF</span></div>
+            <span style="font-family: var(--font-mono); font-size: 11px; color: var(--text-secondary);">1,200 L/s (-0.45%/s)</span>
           </div>
-
           <div class="pump-card" id="pump-2" onclick="togglePump(2)">
-            <div class="pump-header">
-              <span class="pump-name">Pump Charlie</span>
-              <span class="pump-badge" id="pump-badge-2">OFF</span>
-            </div>
-            <span style="font-family: var(--font-mono); font-size: 11px; color: var(--text-secondary);">1,500 L/s • Deep Basin</span>
+            <div class="pump-header"><span class="pump-name">Pump Charlie</span><span class="pump-badge" id="pump-badge-2">OFF</span></div>
+            <span style="font-family: var(--font-mono); font-size: 11px; color: var(--text-secondary);">1,500 L/s (-0.55%/s)</span>
           </div>
-
           <div class="pump-card" id="pump-3" onclick="togglePump(3)">
-            <div class="pump-header">
-              <span class="pump-name">Pump Delta</span>
-              <span class="pump-badge" id="pump-badge-3">OFF</span>
-            </div>
-            <span style="font-family: var(--font-mono); font-size: 11px; color: var(--text-secondary);">1,500 L/s • Deep Basin</span>
+            <div class="pump-header"><span class="pump-name">Pump Delta</span><span class="pump-badge" id="pump-badge-3">OFF</span></div>
+            <span style="font-family: var(--font-mono); font-size: 11px; color: var(--text-secondary);">1,500 L/s (-0.55%/s)</span>
           </div>
         </div>
 
@@ -975,80 +363,69 @@
         <div class="gate-card">
           <div style="display: flex; justify-content: space-between; align-items: center;">
             <div>
-              <div style="font-weight: 700; font-size: 15px;">Main Spillway Aperture</div>
-              <div style="font-size: 12px; color: var(--text-secondary);">0% = Locked Retained • 100% = Full Discharge</div>
+              <div style="font-weight: 700; font-size: 14px;">Main Spillway Aperture</div>
+              <div style="font-size: 11.5px; color: var(--text-secondary);">Higher % increases gravity outflow (-1.5%/s max)</div>
             </div>
             <span id="gate-pct-label" style="font-family: var(--font-mono); font-size: 18px; font-weight: 700; color: var(--accent-blue);">15%</span>
           </div>
           <input type="range" min="0" max="100" value="15" class="water-slider" id="gate-slider" oninput="manualGateChange(this.value)" />
         </div>
 
-        <span class="section-title">Emergency Public Dispatch</span>
+        <span class="section-title">Real-Time Team Alert Dispatch</span>
         <div class="gate-card">
-          <div style="font-size: 12.5px; color: var(--text-secondary); line-height: 1.4;">
-            Trigger immediate cellular broadcast (CAP/SMS) to Zone 4 residents and alert municipal swift-water rescue teams.
+          <div style="font-size: 12px; color: var(--text-secondary); line-height: 1.4;">
+            Enter your phone number or a group member's number (with country code, e.g. <code>+923001234567</code>). Triggering an alert opens your phone's real SMS or WhatsApp client pre-filled with live basin telemetry.
           </div>
-          <button class="btn btn-danger" style="width: 100%;" onclick="triggerManualAlert()">
-            🚨 Broadcast Emergency Evacuation SMS
-          </button>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+            <input type="text" id="recipient-name" class="input-field" placeholder="Member Name (e.g. Ali)" onchange="saveContact()" />
+            <input type="tel" id="recipient-phone" class="input-field" placeholder="+923001234567" onchange="saveContact()" />
+          </div>
+          <label class="switch-wrap" style="justify-content: space-between; background: var(--bg-elevated); padding: 8px 12px; border-radius: 10px;">
+            <span>Auto-launch Alert when Water > 85%</span>
+            <input type="checkbox" id="auto-dispatch-toggle" />
+            <span class="switch-track"></span>
+          </label>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+            <button class="btn btn-danger" onclick="dispatchRealMessage('sms')">📩 Send Real SMS</button>
+            <button class="btn btn-primary" onclick="dispatchRealMessage('whatsapp')">💬 Send WhatsApp</button>
+          </div>
         </div>
       </section>
 
-      <!-- TAB 3: STATE MACHINE TOPOLOGY -->
+      <!-- TAB 3: STATE FLOW -->
       <section class="tab-view" id="view-flow">
-        <span class="section-title">Finite State Machine Pipeline</span>
-        <div class="flow-list" id="flow-list">
-          <!-- Populated dynamically by JS -->
-        </div>
+        <span class="section-title">Closed-Loop State Machine Topology</span>
+        <div class="flow-list" id="flow-list"></div>
       </section>
 
-      <!-- TAB 4: EXECUTION SCRIPT & AUDIT LOG -->
+      <!-- TAB 4: LOGS & CODE -->
       <section class="tab-view" id="view-logs">
-        <span class="section-title">Active State Execution Logic</span>
+        <span class="section-title">Active Controller Logic</span>
         <div class="code-terminal" id="code-terminal"></div>
-
         <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 4px;">
-          <span class="section-title">Live Incident Audit Trail</span>
+          <span class="section-title">Incident & Override Audit Log</span>
           <button class="btn" style="padding: 4px 10px; font-size: 11px;" onclick="clearLogs()">Clear</button>
         </div>
         <div class="log-feed" id="log-feed"></div>
       </section>
-
     </main>
 
-    <!-- Bottom Navigation -->
     <nav class="bottom-nav">
       <button class="nav-item active" onclick="switchTab('dashboard', this)">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/>
-          <rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/>
-        </svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
         <span>Monitor</span>
       </button>
-
       <button class="nav-item" onclick="switchTab('controls', this)">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-          <line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/>
-          <line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/>
-          <line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/>
-          <line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/>
-        </svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
         <span>Controls</span>
       </button>
-
       <button class="nav-item" onclick="switchTab('flow', this)">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="5" r="3"/><line x1="12" y1="8" x2="12" y2="16"/>
-          <circle cx="12" cy="19" r="3"/>
-        </svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="5" r="3"/><line x1="12" y1="8" x2="12" y2="16"/><circle cx="12" cy="19" r="3"/></svg>
         <span>State Flow</span>
       </button>
-
       <button class="nav-item" onclick="switchTab('logs', this)">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-          <polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/>
-        </svg>
-        <span>Logs &amp; Code</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+        <span>Logs & Code</span>
       </button>
     </nav>
   </div>
@@ -1056,275 +433,303 @@
   <script>
     const STATES = [
       {
-        id: 0,
-        short: "S1: NORMAL",
-        title: "1. Normal Monitoring",
-        type: "IDLE / TELEMETRY",
-        severity: "normal",
-        waterPct: 42,
-        pumps: [false, false, false, false],
-        pumpsSub: "Standby Mode",
-        gatePct: 15,
-        gatesSub: "Nominal Discharge",
-        poll: "300 sec",
-        pollSub: "Encrypted MQTT",
-        alert: "CLEAR",
-        alertSub: "No Active Broadcast",
+        id: 0, short: "S1: NORMAL", title: "1. Normal Monitoring", type: "IDLE / TELEMETRY", severity: "normal",
         transitionNote: "Water > 80% triggers Threshold",
-        desc: "All hydraulic sensors active. Telemetry transmitted over encrypted IoT gateway every 5 minutes.",
-        code: `while (sensor.status === 'OK') {
-  telemetry.emit({
-    interval: '300s',
-    level: sensor.readWaterLevel(),
-    rate: 'normal'
-  });
-}`
+        desc: "Normal baseline. Auto-PLC keeps pumps on standby and spillway at 15% unless Manual Override is active.",
+        code: `// State 1: Normal Baseline\nif (!manualOverride) {\n  Pumps.setAll(false);\n  SluiceGate.setAperture(15);\n}\nif (waterPct > 80) transitionTo('THRESHOLD');`
       },
       {
-        id: 1,
-        short: "S2: THRESHOLD",
-        title: "2. Threshold Exceeded",
-        type: "DECISION GATEWAY",
-        severity: "warn",
-        waterPct: 83,
-        pumps: [false, false, false, false],
-        pumpsSub: "Pre-priming Armed",
-        gatePct: 5,
-        gatesSub: "Preparing Closure",
-        poll: "30 sec",
-        pollSub: "High-Freq Polling",
-        alert: "ADVISORY",
-        alertSub: "Internal Ops Only",
-        transitionNote: "Auto-actuation engages immediately",
-        desc: "Critical 80% level breached! Sensor polling accelerated to 30-second intervals and drainage pumps pre-primed.",
-        code: `if (waterLevel > 0.80) {
-  triggerEvent('THRESHOLD_BREACH');
-  setPollInterval('30s');
-  Pumps.armAll();
-}`
+        id: 1, short: "S2: THRESHOLD", title: "2. Threshold Exceeded", type: "DECISION GATEWAY", severity: "warn",
+        transitionNote: "Water > 85% triggers Actuation",
+        desc: "Warning threshold (80%) breached. Polling accelerated; Auto-PLC prepares pumps and opens spillway to 40%.",
+        code: `// State 2: Threshold Warning\nsetPollRate('30s');\nif (!manualOverride) SluiceGate.setAperture(40);\nif (waterPct > 85) transitionTo('ACTUATION');`
       },
       {
-        id: 2,
-        short: "S3: ACTUATION",
-        title: "3. Automated Mitigation",
-        type: "SYSTEM ACTUATION",
-        severity: "crit",
-        waterPct: 88,
-        pumps: [true, true, true, true],
-        pumpsSub: "Max Capacity (5,400 L/s)",
-        gatePct: 0,
-        gatesSub: "Locked (100% Retained)",
-        poll: "10 sec",
-        pollSub: "Real-time Stream",
-        alert: "WARNING",
-        alertSub: "Infra Auto-Locked",
-        transitionNote: "Escalates to Human Response",
-        desc: "Automated mitigation logic engages instantly: all 4 drainage pumps at max RPM and downstream sluice gates locked.",
-        code: `await Pumps.startAll({ override: true });
-await SluiceGates.close({ speed: 'FAST' });
-StateMachine.escalate('HUMAN_RESPONSE');`
+        id: 2, short: "S3: ACTUATION", title: "3. Automated Mitigation", type: "SYSTEM ACTUATION", severity: "crit",
+        transitionNote: "Water > 90% triggers Team Dispatch",
+        desc: "Critical flood surge! Auto-PLC engages all 4 drainage pumps (5,400 L/s) and opens spillway to 85% to shed volume.",
+        code: `// State 3: Max Mitigation\nif (!manualOverride) {\n  Pumps.startAll(); // -2.0%/sec outflow\n  SluiceGate.setAperture(85);\n}`
       },
       {
-        id: 3,
-        short: "S4: DISPATCH",
-        title: "4. Human Response",
-        type: "PUBLIC SAFETY & DISPATCH",
-        severity: "crit",
-        waterPct: 76,
-        pumps: [true, true, true, true],
-        pumpsSub: "Running (Receding)",
-        gatePct: 20,
-        gatesSub: "Controlled Release",
-        poll: "15 sec",
-        pollSub: "Active Incident",
-        alert: "EVAC SMS",
-        alertSub: "Zone 4 Broadcast Sent",
-        transitionNote: "Water < 50% triggers Reset",
-        desc: "Mass SMS evacuation alerts pushed to Zone 4 sectors while swift-water rescue crews deploy and controlled discharge starts.",
-        code: `PublicAlert.sendSMS({
-  region: 'Zone 4',
-  msg: 'Flood Alert: Move to High Ground'
-});
-Dispatch.notifyCrews({ priority: 'CRITICAL' });`
+        id: 3, short: "S4: DISPATCH", title: "4. Human Response", type: "PUBLIC SAFETY & DISPATCH", severity: "crit",
+        transitionNote: "Water < 50% triggers Recovery",
+        desc: "Severe overflow risk (>90%). Crew dispatch active; real SMS/WhatsApp alert fires if auto-dispatch is armed.",
+        code: `// State 4: Emergency Crew & SMS Dispatch\nif (autoDispatchArmed) {\n  Intent.launchSMS(savedMemberPhone, liveTelemetry);\n}`
       },
       {
-        id: 4,
-        short: "S5: RECOVERY",
-        title: "5. Post-Event Reset",
-        type: "RECOVERY & ARCHIVE",
-        severity: "normal",
-        waterPct: 48,
-        pumps: [false, false, false, false],
-        pumpsSub: "Deactivated / Cool-down",
-        gatePct: 15,
-        gatesSub: "Normal Flow Restored",
-        poll: "300 sec",
-        pollSub: "Baseline Restored",
-        alert: "ALL CLEAR",
-        alertSub: "Stand-down Issued",
-        transitionNote: "Loops back to State 1",
-        desc: "Water level safely below 50%. System runs hardware diagnostics, exports incident logs, and resets to baseline.",
-        code: `Diagnostics.runSelfCheck();
-Logger.exportIncidentData({ archive: true });
-StateMachine.transitionTo('NORMAL');`
+        id: 4, short: "S5: RECOVERY", title: "5. Post-Event Reset", type: "RECOVERY & ARCHIVE", severity: "normal",
+        transitionNote: "Water <= 45% returns to Normal",
+        desc: "Basin drained below 50% safe line. Auto-PLC ramps down pumps and archives incident telemetry.",
+        code: `// State 5: Safe Recovery\nif (!manualOverride) {\n  Pumps.setAll(false);\n  SluiceGate.setAperture(15);\n}`
       }
     ];
 
+    let waterPct = 42.0;
     let currentIdx = 0;
+    let manualOverride = false;
+    let autoPLC = true;
+    let stormActive = false;
+    let stormPhase = 0;
     let pumpStates = [false, false, false, false];
     let gatePct = 15;
-    let autoTimer = null;
-    let toastTimeout = null;
+    let autoAlertFired = false;
+    let toastTimer = null;
+
+    const PUMP_RATES = [0.45, 0.45, 0.55, 0.55]; // % drained per second per pump
 
     function showToast(msg) {
-      const toast = document.getElementById('toast-banner');
+      const t = document.getElementById('toast-banner');
       document.getElementById('toast-msg').textContent = msg;
-      toast.classList.add('show');
-      clearTimeout(toastTimeout);
-      toastTimeout = setTimeout(() => toast.classList.remove('show'), 2600);
+      t.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove('show'), 2800);
     }
 
     function addLog(msg, isAlert = false) {
       const feed = document.getElementById('log-feed');
       const now = new Date().toLocaleTimeString([], { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' });
-      const item = document.createElement('div');
-      item.className = `log-entry ${isAlert ? 'alert' : ''}`;
-      item.innerHTML = `<span class="log-time">[${now}] ${isAlert ? 'CRITICAL EVENT' : 'TELEMETRY'}</span><span>${msg}</span>`;
-      feed.prepend(item);
-      if (feed.children.length > 20) feed.lastChild.remove();
+      const el = document.createElement('div');
+      el.className = `log-entry ${isAlert ? 'alert' : ''}`;
+      el.innerHTML = `<span class="log-time">[${now}] ${isAlert ? 'CRITICAL' : 'SYSTEM'}</span><span>${msg}</span>`;
+      feed.prepend(el);
+      if (feed.children.length > 25) feed.lastChild.remove();
     }
 
-    function selectState(idx, fromScrub = false) {
-      currentIdx = idx;
-      const s = STATES[idx];
+    // Load saved contact from localStorage
+    function loadContact() {
+      const name = localStorage.getItem('hg_name') || '';
+      const phone = localStorage.getItem('hg_phone') || '';
+      document.getElementById('recipient-name').value = name;
+      document.getElementById('recipient-phone').value = phone;
+      updateRecipientBadge();
+    }
 
-      // Sync hardware unless triggered by manual slider
-      pumpStates = [...s.pumps];
-      gatePct = s.gatePct;
+    function saveContact() {
+      const name = document.getElementById('recipient-name').value.trim();
+      const phone = document.getElementById('recipient-phone').value.trim();
+      localStorage.setItem('hg_name', name);
+      localStorage.setItem('hg_phone', phone);
+      updateRecipientBadge();
+      showToast(`Saved alert recipient: ${name || phone || 'None'}`);
+    }
 
-      if (!fromScrub) {
-        updateTankVisual(s.waterPct, s.severity);
-        document.getElementById('water-slider').value = s.waterPct;
-        document.getElementById('slider-readout').textContent = `${s.waterPct}%`;
+    function updateRecipientBadge() {
+      const name = localStorage.getItem('hg_name');
+      const phone = localStorage.getItem('hg_phone');
+      document.getElementById('tele-alert').textContent = phone ? (name || 'CONFIGURED') : 'UNSET';
+      document.getElementById('tele-alert-sub').textContent = phone || 'Set in Controls tab';
+    }
+
+    function dispatchRealMessage(channel) {
+      const name = document.getElementById('recipient-name').value.trim() || 'Team Member';
+      const rawPhone = document.getElementById('recipient-phone').value.trim();
+      if (!rawPhone) {
+        showToast('⚠️ Enter a phone number in Controls first!');
+        switchTab('controls', document.querySelectorAll('.nav-item')[1]);
+        document.getElementById('recipient-phone').focus();
+        return;
       }
 
-      // Update Header Pill
+      const activePumps = pumpStates.filter(Boolean).length;
+      const meters = ((waterPct / 100) * 7.5).toFixed(2);
+      const body = `🚨 HYDROGUARD FLOOD ALERT (${STATES[currentIdx].short})\nHi ${name}, Sector-04 basin is at ${waterPct.toFixed(1)}% (${meters}m / 7.5m).\nPumps Active: ${activePumps}/4 | Spillway: ${gatePct}%\nMode: ${manualOverride ? 'MANUAL OVERRIDE' : 'AUTO-PLC'}`;
+
+      addLog(`Dispatched ${channel.toUpperCase()} alert to ${name} (${rawPhone})`, true);
+      showToast(`Opening ${channel.toUpperCase()} for ${name}...`);
+
+      if (channel === 'whatsapp') {
+        const cleanDigits = rawPhone.replace(/[^\d]/g, '');
+        window.location.href = `https://wa.me/${cleanDigits}?text=${encodeURIComponent(body)}`;
+      } else {
+        window.location.href = `sms:${rawPhone}?body=${encodeURIComponent(body)}`;
+      }
+    }
+
+    function applyAutoPLCActions(stateIdx) {
+      if (manualOverride || !autoPLC) return;
+      if (stateIdx === 0 || stateIdx === 4) {
+        pumpStates = [false, false, false, false];
+        gatePct = 15;
+      } else if (stateIdx === 1) {
+        pumpStates = [true, false, false, false];
+        gatePct = 40;
+      } else if (stateIdx === 2 || stateIdx === 3) {
+        pumpStates = [true, true, true, true];
+        gatePct = 85;
+      }
+    }
+
+    function evaluateStateMachine() {
+      let nextIdx = currentIdx;
+      if (waterPct >= 90) {
+        nextIdx = 3;
+      } else if (waterPct > 85) {
+        nextIdx = 2;
+      } else if (waterPct > 80) {
+        nextIdx = 1;
+      } else if (waterPct < 50 && (currentIdx === 2 || currentIdx === 3)) {
+        nextIdx = 4;
+      } else if (waterPct <= 45 && currentIdx === 4) {
+        nextIdx = 0;
+        autoAlertFired = false;
+      }
+
+      if (nextIdx !== currentIdx) {
+        currentIdx = nextIdx;
+        applyAutoPLCActions(currentIdx);
+        addLog(`State -> ${STATES[currentIdx].title} (Water: ${waterPct.toFixed(1)}%)`, currentIdx >= 2);
+        if (currentIdx === 3 && document.getElementById('auto-dispatch-toggle').checked && !autoAlertFired) {
+          autoAlertFired = true;
+          dispatchRealMessage('sms');
+        }
+      }
+    }
+
+    // 1-Second Closed-Loop Hydraulic Physics Tick
+    setInterval(() => {
+      let inflow = 0.0;
+      if (stormActive) {
+        stormPhase++;
+        // Storm surges strongly for 22 seconds, then tapers to light rain so pumps can recover it
+        inflow = stormPhase < 22 ? 2.45 : 0.35;
+      }
+
+      let outflow = 0.0;
+      pumpStates.forEach((on, i) => { if (on) outflow += PUMP_RATES[i]; });
+      outflow += (gatePct / 100) * 1.45; // Spillway gravity discharge
+
+      const netDelta = inflow - outflow;
+      if (stormActive || outflow > 0.25) {
+        // Only apply passive drain if storm is active or pumps/high-gate are actively draining
+        const effectiveInflow = stormActive ? inflow : 0.22; // natural stream base inflow when dry
+        const actualNet = effectiveInflow - outflow;
+        waterPct = Math.max(8, Math.min(100, waterPct + actualNet * 0.5));
+      }
+
+      evaluateStateMachine();
+      renderAll(stormActive ? (stormPhase < 22 ? 2.45 : 0.35) : 0.22, outflow);
+    }, 500);
+
+    function renderAll(inflowRate = 0.22, outflowRate = 0.22) {
+      const s = STATES[currentIdx];
+      const net = inflowRate - outflowRate;
+
+      // Tank Visual
+      const fill = document.getElementById('water-fill');
+      fill.style.height = `${waterPct}%`;
+      fill.classList.toggle('danger', waterPct > 80);
+      fill.classList.toggle('warning', waterPct > 65 && waterPct <= 80);
+
+      document.getElementById('tank-pct').textContent = `${waterPct.toFixed(1)}%`;
+      document.getElementById('tank-meters').textContent = `${((waterPct / 100) * 7.5).toFixed(2)}m / 7.5m`;
+      const rateEl = document.getElementById('tank-rate');
+      rateEl.textContent = `${net >= 0 ? '+' : ''}${net.toFixed(2)}%/s`;
+      rateEl.style.color = net > 0.1 ? '#fca5a5' : net < -0.1 ? '#6ee7b7' : '#94a3b8';
+
+      document.getElementById('water-slider').value = Math.round(waterPct);
+      document.getElementById('slider-readout').textContent = `${Math.round(waterPct)}%`;
+
+      // Header & Override Badges
       const pill = document.getElementById('header-pill');
       pill.className = 'live-pill' + (s.severity === 'warn' ? ' warn' : s.severity === 'crit' ? ' crit' : '');
       document.getElementById('header-pill-text').textContent = s.short;
 
-      // Update Stepper Chips
-      document.querySelectorAll('.step-chip').forEach((chip, i) => {
-        chip.classList.toggle('active', i === idx);
-      });
+      document.getElementById('override-banner').classList.toggle('visible', manualOverride);
+      document.getElementById('mode-subtitle').textContent = manualOverride ? 'MANUAL OVERRIDE • LOCKED' : (autoPLC ? 'AUTO-PLC MODE • SECTOR-04' : 'PLC PAUSED • SECTOR-04');
+      const oTag = document.getElementById('override-tag');
+      oTag.textContent = manualOverride ? 'MANUAL LOCKED' : 'AUTO-PLC';
+      oTag.style.color = manualOverride ? 'var(--status-warn)' : 'var(--status-normal)';
 
-      // Update Dashboard Copy
+      // Stepper & Copy
+      document.querySelectorAll('.step-chip').forEach((c, i) => c.classList.toggle('active', i === currentIdx));
       document.getElementById('dash-type').textContent = s.type;
       document.getElementById('dash-title').textContent = s.title;
       document.getElementById('dash-desc').textContent = s.desc;
 
-      // Update Telemetry Grid
-      renderHardwareUI(s);
-      document.getElementById('tele-poll').textContent = s.poll;
-      document.getElementById('tele-poll-sub').textContent = s.pollSub;
-      document.getElementById('tele-alert').textContent = s.alert;
-      document.getElementById('tele-alert-sub').textContent = s.alertSub;
-
-      // Update Code Terminal
-      document.getElementById('code-terminal').innerText = s.code;
-
-      // Render Flow Topology List
-      renderFlowList();
-
-      addLog(`Transitioned to ${s.title} (${s.type})`, s.severity === 'crit');
-    }
-
-    function updateTankVisual(pct, forceSeverity = null) {
-      const fill = document.getElementById('water-fill');
-      fill.style.height = `${pct}%`;
-      fill.classList.remove('warning', 'danger');
-
-      if (forceSeverity === 'crit' || pct > 80) {
-        fill.classList.add('danger');
-      } else if (forceSeverity === 'warn' || pct > 65) {
-        fill.classList.add('warning');
-      }
-
-      const meters = ((pct / 100) * 7.5).toFixed(2);
-      document.getElementById('tank-pct').textContent = `${pct}%`;
-      document.getElementById('tank-meters').textContent = `${meters}m / 7.5m`;
-    }
-
-    function handleWaterScrub(val) {
-      const pct = parseInt(val, 10);
-      document.getElementById('slider-readout').textContent = `${pct}%`;
-      updateTankVisual(pct);
-
-      // Automatic State Machine Threshold Evaluation
-      if (pct > 85 && currentIdx < 2) {
-        selectState(2, true);
-        showToast("Water > 85%: Auto-Actuation Engaged!");
-      } else if (pct > 80 && pct <= 85 && currentIdx === 0) {
-        selectState(1, true);
-        showToast("Threshold > 80% Breached!");
-      } else if (pct < 50 && (currentIdx === 2 || currentIdx === 3)) {
-        selectState(4, true);
-        showToast("Water < 50%: Recovery & Reset Triggered");
-      }
-    }
-
-    function renderHardwareUI(stateRef = STATES[currentIdx]) {
+      // Hardware Cards & Telemetry
       const activeCount = pumpStates.filter(Boolean).length;
+      const totalLps = pumpStates.reduce((acc, on, idx) => acc + (on ? (idx < 2 ? 1200 : 1500) : 0), 0);
       document.getElementById('tele-pumps').textContent = `${activeCount} / 4 ACTIVE`;
-      document.getElementById('tele-pumps-sub').textContent = stateRef ? stateRef.pumpsSub : (activeCount > 0 ? "Manual Override Active" : "All Standby");
+      document.getElementById('tele-pumps-sub').textContent = `${totalLps.toLocaleString()} L/s Outflow`;
 
       document.getElementById('tele-gates').textContent = `${gatePct}% OPEN`;
-      document.getElementById('tele-gates-sub').textContent = stateRef ? stateRef.gatesSub : (gatePct === 0 ? "Locked Closed" : "Manual Aperture");
+      document.getElementById('tele-gates-sub').textContent = gatePct === 0 ? 'Locked Closed' : `${((gatePct / 100) * 1.45).toFixed(2)}%/s Spill`;
 
-      pumpStates.forEach((isOn, i) => {
-        const card = document.getElementById(`pump-${i}`);
-        const badge = document.getElementById(`pump-badge-${i}`);
-        card.classList.toggle('running', isOn);
-        badge.textContent = isOn ? 'RUNNING' : 'OFF';
+      document.getElementById('tele-inflow').textContent = `${inflowRate.toFixed(2)}%/s`;
+      document.getElementById('tele-inflow-sub').textContent = stormActive ? (stormPhase < 22 ? 'Peak Cloudburst' : 'Receding Rain') : 'Base Stream';
+
+      pumpStates.forEach((on, i) => {
+        document.getElementById(`pump-${i}`).classList.toggle('running', on);
+        document.getElementById(`pump-badge-${i}`).textContent = on ? 'RUNNING' : 'OFF';
       });
-
       document.getElementById('gate-slider').value = gatePct;
       document.getElementById('gate-pct-label').textContent = `${gatePct}%`;
+
+      document.getElementById('code-terminal').innerText = s.code;
+      renderFlowList();
     }
 
     function togglePump(i) {
+      manualOverride = true;
       pumpStates[i] = !pumpStates[i];
-      document.getElementById('override-tag').textContent = 'MANUAL OVERRIDE';
-      renderHardwareUI(null);
       const names = ['Alpha', 'Bravo', 'Charlie', 'Delta'];
-      addLog(`Manual Override: Pump ${names[i]} turned ${pumpStates[i] ? 'ON' : 'OFF'}`);
+      addLog(`MANUAL OVERRIDE: Pump ${names[i]} -> ${pumpStates[i] ? 'ON' : 'OFF'}`);
+      renderAll();
     }
 
     function manualGateChange(val) {
+      manualOverride = true;
       gatePct = parseInt(val, 10);
-      document.getElementById('override-tag').textContent = 'MANUAL OVERRIDE';
-      renderHardwareUI(null);
+      renderAll();
     }
 
-    function triggerManualAlert() {
-      selectState(3);
-      showToast("🚨 Emergency SMS Dispatched to Zone 4!");
-      addLog("MANUAL DISPATCH: Mass evacuation SMS sent to Sector 4 residents.", true);
+    function releaseOverride() {
+      manualOverride = false;
+      applyAutoPLCActions(currentIdx);
+      showToast('Auto-PLC control restored');
+      addLog('Operator released Manual Override; Auto-PLC resumed.');
+      renderAll();
     }
 
-    function stepState(delta) {
-      let next = (currentIdx + delta + STATES.length) % STATES.length;
-      selectState(next);
+    function toggleAutoPLC(enabled) {
+      autoPLC = enabled;
+      if (enabled && !manualOverride) applyAutoPLCActions(currentIdx);
+      showToast(enabled ? 'Auto-PLC Enabled' : 'Auto-PLC Paused');
     }
 
-    function toggleAutoSim(enabled) {
-      clearInterval(autoTimer);
-      if (enabled) {
-        showToast("Auto-Simulation Started (3s/stage)");
-        autoTimer = setInterval(() => stepState(1), 3000);
-      } else {
-        showToast("Auto-Simulation Paused");
-      }
+    function toggleStormSim() {
+      stormActive = !stormActive;
+      stormPhase = 0;
+      const btn = document.getElementById('storm-btn');
+      btn.textContent = stormActive ? '⏹ Stop Storm' : '🌧️ Start Storm Sim';
+      btn.className = stormActive ? 'btn btn-danger' : 'btn btn-primary';
+      addLog(stormActive ? 'Simulated cloudburst storm started!' : 'Simulated storm stopped.', stormActive);
+      showToast(stormActive ? '🌧️ Storm Surge Started!' : 'Storm Simulation Stopped');
+    }
+
+    function manualLevelInject(val) {
+      waterPct = parseFloat(val);
+      evaluateStateMachine();
+      renderAll();
+    }
+
+    function forceStateJump(idx) {
+      currentIdx = idx;
+      const presetLevels = [42, 82, 88, 92, 46];
+      waterPct = presetLevels[idx];
+      applyAutoPLCActions(idx);
+      addLog(`Operator jumped to ${STATES[idx].title}`);
+      renderAll();
+    }
+
+    function resetBasin() {
+      stormActive = false;
+      manualOverride = false;
+      autoAlertFired = false;
+      document.getElementById('storm-btn').textContent = '🌧️ Start Storm Sim';
+      document.getElementById('storm-btn').className = 'btn btn-primary';
+      forceStateJump(0);
+      showToast('Basin & PLC reset to baseline');
     }
 
     function renderFlowList() {
@@ -1334,22 +739,17 @@ StateMachine.transitionTo('NORMAL');`
         const isActive = idx === currentIdx;
         const node = document.createElement('div');
         node.className = `flow-node-card ${isActive ? 'active' : ''}`;
-        node.onclick = () => {
-          selectState(idx);
-          switchTab('dashboard', document.querySelectorAll('.nav-item')[0]);
-        };
+        node.onclick = () => { forceStateJump(idx); switchTab('dashboard', document.querySelectorAll('.nav-item')[0]); };
         node.innerHTML = `
           <div>
             <div style="font-family: var(--font-mono); font-size: 10px; color: var(--accent-blue);">${st.type}</div>
             <div style="font-weight: 700; font-size: 14px; margin-top: 2px;">${st.title}</div>
-            <div style="font-size: 11.5px; color: var(--text-secondary); margin-top: 2px;">Water: ${st.waterPct}% • Pumps: ${st.pumps.filter(Boolean).length}/4</div>
           </div>
           <span style="font-family: var(--font-mono); font-size: 11px; padding: 4px 8px; border-radius: 8px; background: var(--bg-elevated); color: ${isActive ? 'var(--accent-blue)' : 'var(--text-muted)'};">
-            ${isActive ? 'ACTIVE' : 'JUMP →'}
+            ${isActive ? 'ACTIVE' : 'TEST →'}
           </span>
         `;
         container.appendChild(node);
-
         if (idx < STATES.length - 1) {
           const conn = document.createElement('div');
           conn.className = 'flow-connector';
@@ -1368,11 +768,11 @@ StateMachine.transitionTo('NORMAL');`
 
     function clearLogs() {
       document.getElementById('log-feed').innerHTML = '';
-      addLog("Audit trail cleared by operator.");
+      addLog('Audit trail cleared.');
     }
 
-    // Boot
-    selectState(0);
+    loadContact();
+    renderAll();
   </script>
 </body>
 </html>
