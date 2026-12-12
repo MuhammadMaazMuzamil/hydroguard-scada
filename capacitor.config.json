@@ -1,0 +1,6 @@
+{
+  "appId": "com.hydroguard.scada",
+  "appName": "HydroGuard SCADA",
+  "webDir": "www",
+  "bundledWebRuntime": false
+}
