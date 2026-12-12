@@ -66,7 +66,6 @@
     .tab-view { display: none; flex-direction: column; gap: 14px; }
     .tab-view.active { display: flex; }
 
-    /* Override Banner */
     .override-banner {
       display: none; align-items: center; justify-content: space-between; gap: 10px;
       background: rgba(245, 158, 11, 0.14); border: 1px solid rgba(245, 158, 11, 0.4);
@@ -74,7 +73,6 @@
     }
     .override-banner.visible { display: flex; }
 
-    /* State Stepper Strip */
     .state-stepper {
       display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px;
       background: var(--bg-surface); padding: 7px; border-radius: 14px; border: 1px solid var(--border-subtle);
@@ -91,13 +89,12 @@
     .step-chip.active .step-num { background: var(--accent-blue); color: #090d16; }
     .step-name { font-size: 10px; font-weight: 600; }
 
-    /* Tank Card */
     .tank-card {
       background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: 18px;
       padding: 15px; display: grid; grid-template-columns: 116px 1fr; gap: 15px; align-items: center;
     }
     .tank-visual {
-      position: relative; height: 184px; border-radius: 14px; background: #060911;
+      position: relative; height: 188px; border-radius: 14px; background: #060911;
       border: 2px solid var(--border-strong); overflow: hidden; display: flex; align-items: flex-end;
     }
     .threshold-line { position: absolute; left: 0; right: 0; border-top: 1px dashed rgba(239, 68, 68, 0.75); z-index: 4; }
@@ -107,10 +104,12 @@
     }
     .threshold-reset { position: absolute; left: 0; right: 0; border-top: 1px dashed rgba(16, 185, 129, 0.6); z-index: 4; }
     .threshold-reset span { position: absolute; right: 4px; top: 2px; font-family: var(--font-mono); font-size: 9px; color: #6ee7b7; }
+    .threshold-dry { position: absolute; left: 0; right: 0; border-top: 1px dotted rgba(56, 189, 248, 0.65); z-index: 4; }
+    .threshold-dry span { position: absolute; left: 4px; top: -12px; font-family: var(--font-mono); font-size: 8.5px; color: #7dd3fc; }
 
     .water-fill {
       width: 100%; height: 42%; background: linear-gradient(180deg, #38bdf8 0%, #0284c7 65%, #0369a1 100%);
-      transition: height 0.45s ease-out, background 0.4s ease; position: relative;
+      transition: height 0.35s ease-out, background 0.4s ease; position: relative;
     }
     .water-fill.danger { background: linear-gradient(180deg, #f87171 0%, #dc2626 65%, #991b1b 100%); }
     .water-fill.warning { background: linear-gradient(180deg, #fbbf24 0%, #d97706 65%, #92400e 100%); }
@@ -121,7 +120,7 @@
     }
     .tank-pct-val { font-family: var(--font-mono); font-size: 25px; font-weight: 700; line-height: 1; }
     .tank-pct-meters { font-family: var(--font-mono); font-size: 11px; color: #e2e8f0; margin-top: 4px; }
-    .tank-net-rate { font-family: var(--font-mono); font-size: 10px; margin-top: 6px; padding: 2px 6px; border-radius: 4px; background: rgba(9, 13, 22, 0.75); }
+    .tank-net-rate { font-family: var(--font-mono); font-size: 10px; margin-top: 6px; padding: 2px 6px; border-radius: 4px; background: rgba(9, 13, 22, 0.78); }
 
     .tank-info { display: flex; flex-direction: column; gap: 8px; }
     .state-badge-tag { font-family: var(--font-mono); font-size: 10px; font-weight: 700; color: var(--accent-blue); text-transform: uppercase; }
@@ -137,14 +136,12 @@
       background: var(--accent-blue); cursor: pointer; border: 2px solid #fff;
     }
 
-    /* Telemetry Grid */
     .telemetry-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .tele-card { background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 5px; }
     .tele-top { display: flex; align-items: center; justify-content: space-between; color: var(--text-secondary); font-size: 10.5px; font-weight: 700; text-transform: uppercase; }
     .tele-val { font-family: var(--font-mono); font-size: 14px; font-weight: 700; color: var(--text-primary); }
     .tele-sub { font-size: 11px; color: var(--text-muted); }
 
-    /* Controls & Inputs */
     .sim-bar {
       background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: 16px;
       padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
@@ -189,7 +186,6 @@
     }
     .input-field:focus { border-color: var(--accent-blue); }
 
-    /* Flow & Logs */
     .flow-list { display: flex; flex-direction: column; }
     .flow-node-card {
       background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: 14px;
@@ -208,7 +204,6 @@
     .log-entry.alert { border-left-color: var(--status-crit); }
     .log-time { font-family: var(--font-mono); font-size: 10px; color: var(--text-muted); }
 
-    /* Bottom Nav */
     .bottom-nav {
       position: absolute; bottom: 0; left: 0; right: 0; background: var(--bg-glass); backdrop-filter: blur(16px);
       border-top: 1px solid var(--border-subtle); display: grid; grid-template-columns: repeat(4, 1fr);
@@ -271,6 +266,7 @@
           <div class="tank-visual">
             <div class="threshold-line" style="bottom: 80%;"><span>CRIT 80%</span></div>
             <div class="threshold-reset" style="bottom: 50%;"><span>SAFE 50%</span></div>
+            <div class="threshold-dry" style="bottom: 10%;"><span>DRY CUT 10%</span></div>
             <div class="water-fill" id="water-fill" style="height: 42%;"></div>
             <div class="tank-overlay-pct">
               <span class="tank-pct-val" id="tank-pct">42.0%</span>
@@ -282,14 +278,14 @@
           <div class="tank-info">
             <span class="state-badge-tag" id="dash-type">IDLE / TELEMETRY</span>
             <h2 class="state-heading" id="dash-title">1. Normal Monitoring</h2>
-            <p class="state-summary" id="dash-desc">Baseline polling active. Toggle Storm Sim below to test live inflow vs. your pump/gate configuration.</p>
+            <p class="state-summary" id="dash-desc">Baseline polling active. Pumps auto-cutoff at 10% dry-run floor; spillway drains down to 0%.</p>
 
             <div class="scrubber-box">
               <div class="scrubber-header">
                 <span>MANUAL LEVEL INJECT</span>
                 <span id="slider-readout" style="color: var(--accent-blue); font-weight: 700;">42%</span>
               </div>
-              <input type="range" min="10" max="100" value="42" class="water-slider" id="water-slider" oninput="manualLevelInject(this.value)" />
+              <input type="range" min="0" max="100" value="42" class="water-slider" id="water-slider" oninput="manualLevelInject(this.value)" />
             </div>
           </div>
         </div>
@@ -336,26 +332,26 @@
       <!-- TAB 2: CONTROLS & DISPATCH -->
       <section class="tab-view" id="view-controls">
         <div style="display: flex; justify-content: space-between; align-items: center;">
-          <span class="section-title">Drainage Pumps (Manual Override)</span>
+          <span class="section-title">Drainage Pumps (Dry-Cut @ 10%)</span>
           <span id="override-tag" style="font-family: var(--font-mono); font-size: 11px; color: var(--status-normal);">AUTO-PLC</span>
         </div>
 
         <div class="pump-grid">
           <div class="pump-card" id="pump-0" onclick="togglePump(0)">
             <div class="pump-header"><span class="pump-name">Pump Alpha</span><span class="pump-badge" id="pump-badge-0">OFF</span></div>
-            <span style="font-family: var(--font-mono); font-size: 11px; color: var(--text-secondary);">1,200 L/s (-0.45%/s)</span>
+            <span style="font-family: var(--font-mono); font-size: 11px; color: var(--text-secondary);">1,200 L/s (-0.50%/s)</span>
           </div>
           <div class="pump-card" id="pump-1" onclick="togglePump(1)">
             <div class="pump-header"><span class="pump-name">Pump Bravo</span><span class="pump-badge" id="pump-badge-1">OFF</span></div>
-            <span style="font-family: var(--font-mono); font-size: 11px; color: var(--text-secondary);">1,200 L/s (-0.45%/s)</span>
+            <span style="font-family: var(--font-mono); font-size: 11px; color: var(--text-secondary);">1,200 L/s (-0.50%/s)</span>
           </div>
           <div class="pump-card" id="pump-2" onclick="togglePump(2)">
             <div class="pump-header"><span class="pump-name">Pump Charlie</span><span class="pump-badge" id="pump-badge-2">OFF</span></div>
-            <span style="font-family: var(--font-mono); font-size: 11px; color: var(--text-secondary);">1,500 L/s (-0.55%/s)</span>
+            <span style="font-family: var(--font-mono); font-size: 11px; color: var(--text-secondary);">1,500 L/s (-0.60%/s)</span>
           </div>
           <div class="pump-card" id="pump-3" onclick="togglePump(3)">
             <div class="pump-header"><span class="pump-name">Pump Delta</span><span class="pump-badge" id="pump-badge-3">OFF</span></div>
-            <span style="font-family: var(--font-mono); font-size: 11px; color: var(--text-secondary);">1,500 L/s (-0.55%/s)</span>
+            <span style="font-family: var(--font-mono); font-size: 11px; color: var(--text-secondary);">1,500 L/s (-0.60%/s)</span>
           </div>
         </div>
 
@@ -364,7 +360,7 @@
           <div style="display: flex; justify-content: space-between; align-items: center;">
             <div>
               <div style="font-weight: 700; font-size: 14px;">Main Spillway Aperture</div>
-              <div style="font-size: 11.5px; color: var(--text-secondary);">Higher % increases gravity outflow (-1.5%/s max)</div>
+              <div style="font-size: 11.5px; color: var(--text-secondary);">Gravity drain (-1.6%/s max); auto-seals at 0% empty</div>
             </div>
             <span id="gate-pct-label" style="font-family: var(--font-mono); font-size: 18px; font-weight: 700; color: var(--accent-blue);">15%</span>
           </div>
@@ -374,14 +370,14 @@
         <span class="section-title">Real-Time Team Alert Dispatch</span>
         <div class="gate-card">
           <div style="font-size: 12px; color: var(--text-secondary); line-height: 1.4;">
-            Enter your phone number or a group member's number (with country code, e.g. <code>+923001234567</code>). Triggering an alert opens your phone's real SMS or WhatsApp client pre-filled with live basin telemetry.
+            Enter your phone number or a group member's number (e.g. <code>+923001234567</code>). Triggering an alert opens Android's SMS or WhatsApp app pre-filled with live basin telemetry.
           </div>
           <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
             <input type="text" id="recipient-name" class="input-field" placeholder="Member Name (e.g. Ali)" onchange="saveContact()" />
             <input type="tel" id="recipient-phone" class="input-field" placeholder="+923001234567" onchange="saveContact()" />
           </div>
           <label class="switch-wrap" style="justify-content: space-between; background: var(--bg-elevated); padding: 8px 12px; border-radius: 10px;">
-            <span>Auto-launch Alert when Water > 85%</span>
+            <span>Auto-launch Alert when Water > 90%</span>
             <input type="checkbox" id="auto-dispatch-toggle" />
             <span class="switch-track"></span>
           </label>
@@ -394,7 +390,7 @@
 
       <!-- TAB 3: STATE FLOW -->
       <section class="tab-view" id="view-flow">
-        <span class="section-title">Closed-Loop State Machine Topology</span>
+        <span class="section-title">Bi-Directional State Machine Topology</span>
         <div class="flow-list" id="flow-list"></div>
       </section>
 
@@ -435,31 +431,31 @@
       {
         id: 0, short: "S1: NORMAL", title: "1. Normal Monitoring", type: "IDLE / TELEMETRY", severity: "normal",
         transitionNote: "Water > 80% triggers Threshold",
-        desc: "Normal baseline. Auto-PLC keeps pumps on standby and spillway at 15% unless Manual Override is active.",
+        desc: "Normal baseline. Auto-PLC keeps pumps off and spillway at 15% unless Manual Override is active.",
         code: `// State 1: Normal Baseline\nif (!manualOverride) {\n  Pumps.setAll(false);\n  SluiceGate.setAperture(15);\n}\nif (waterPct > 80) transitionTo('THRESHOLD');`
       },
       {
         id: 1, short: "S2: THRESHOLD", title: "2. Threshold Exceeded", type: "DECISION GATEWAY", severity: "warn",
-        transitionNote: "Water > 85% triggers Actuation",
-        desc: "Warning threshold (80%) breached. Polling accelerated; Auto-PLC prepares pumps and opens spillway to 40%.",
-        code: `// State 2: Threshold Warning\nsetPollRate('30s');\nif (!manualOverride) SluiceGate.setAperture(40);\nif (waterPct > 85) transitionTo('ACTUATION');`
+        transitionNote: "Water > 85% Actuates | <= 75% Normal",
+        desc: "Warning threshold (80%) breached. Auto-PLC runs 1 lead pump and opens spillway to 40%; drops back to Normal if water <= 75%.",
+        code: `// State 2: Threshold Warning (with Hysteresis)\nif (!manualOverride) {\n  Pumps.setLead(true);\n  SluiceGate.setAperture(40);\n}\nif (waterPct > 85) transitionTo('ACTUATION');\nelse if (waterPct <= 75) transitionTo('NORMAL');`
       },
       {
         id: 2, short: "S3: ACTUATION", title: "3. Automated Mitigation", type: "SYSTEM ACTUATION", severity: "crit",
-        transitionNote: "Water > 90% triggers Team Dispatch",
+        transitionNote: "Water >= 90% Dispatch | < 50% Reset",
         desc: "Critical flood surge! Auto-PLC engages all 4 drainage pumps (5,400 L/s) and opens spillway to 85% to shed volume.",
-        code: `// State 3: Max Mitigation\nif (!manualOverride) {\n  Pumps.startAll(); // -2.0%/sec outflow\n  SluiceGate.setAperture(85);\n}`
+        code: `// State 3: Max Mitigation\nif (!manualOverride) {\n  Pumps.startAll(); // -2.2%/sec outflow\n  SluiceGate.setAperture(85);\n}\nif (waterPct < 50) transitionTo('RECOVERY');`
       },
       {
         id: 3, short: "S4: DISPATCH", title: "4. Human Response", type: "PUBLIC SAFETY & DISPATCH", severity: "crit",
         transitionNote: "Water < 50% triggers Recovery",
-        desc: "Severe overflow risk (>90%). Crew dispatch active; real SMS/WhatsApp alert fires if auto-dispatch is armed.",
-        code: `// State 4: Emergency Crew & SMS Dispatch\nif (autoDispatchArmed) {\n  Intent.launchSMS(savedMemberPhone, liveTelemetry);\n}`
+        desc: "Severe overflow risk (>=90%). Crew dispatch active; real SMS/WhatsApp alert fires if auto-dispatch is armed.",
+        code: `// State 4: Emergency Crew & SMS Dispatch\nif (autoDispatchArmed) {\n  Intent.launchSMS(savedMemberPhone, liveTelemetry);\n}\nif (waterPct < 50) transitionTo('RECOVERY');`
       },
       {
         id: 4, short: "S5: RECOVERY", title: "5. Post-Event Reset", type: "RECOVERY & ARCHIVE", severity: "normal",
         transitionNote: "Water <= 45% returns to Normal",
-        desc: "Basin drained below 50% safe line. Auto-PLC ramps down pumps and archives incident telemetry.",
+        desc: "Basin drained below 50% safe line. Auto-PLC ramps down pumps and resets spillway to 15%.",
         code: `// State 5: Safe Recovery\nif (!manualOverride) {\n  Pumps.setAll(false);\n  SluiceGate.setAperture(15);\n}`
       }
     ];
@@ -475,7 +471,7 @@
     let autoAlertFired = false;
     let toastTimer = null;
 
-    const PUMP_RATES = [0.45, 0.45, 0.55, 0.55]; // % drained per second per pump
+    const PUMP_RATES = [0.50, 0.50, 0.60, 0.60]; // % drained per second per pump
 
     function showToast(msg) {
       const t = document.getElementById('toast-banner');
@@ -495,7 +491,6 @@
       if (feed.children.length > 25) feed.lastChild.remove();
     }
 
-    // Load saved contact from localStorage
     function loadContact() {
       const name = localStorage.getItem('hg_name') || '';
       const phone = localStorage.getItem('hg_phone') || '';
@@ -557,19 +552,40 @@
         pumpStates = [true, true, true, true];
         gatePct = 85;
       }
+      // Enforce dry-run safety even on state jump
+      if (waterPct <= 10) {
+        pumpStates = [false, false, false, false];
+      }
+    }
+
+    function enforceSafetyInterlocks() {
+      // 1. Dry-run pump cutoff at <= 10% water level
+      if (waterPct <= 10 && pumpStates.some(Boolean)) {
+        pumpStates = [false, false, false, false];
+        addLog('SAFETY INTERLOCK: Dry-run cutoff (<=10%) tripped all pumps OFF.', true);
+        showToast('🛡️ Dry-Run Interlock: Pumps shut OFF at 10%');
+      }
+      // 2. Auto-seal spillway gate when basin reaches 0.0% empty
+      if (waterPct <= 0.05 && gatePct > 0 && manualOverride) {
+        waterPct = 0.0;
+      }
     }
 
     function evaluateStateMachine() {
       let nextIdx = currentIdx;
+
       if (waterPct >= 90) {
         nextIdx = 3;
       } else if (waterPct > 85) {
         nextIdx = 2;
       } else if (waterPct > 80) {
         nextIdx = 1;
-      } else if (waterPct < 50 && (currentIdx === 2 || currentIdx === 3)) {
+      } else if (currentIdx === 1 && waterPct <= 75) {
+        // Bi-directional recovery when water drops back below warning hysteresis
+        nextIdx = 0;
+      } else if ((currentIdx === 2 || currentIdx === 3) && waterPct < 50) {
         nextIdx = 4;
-      } else if (waterPct <= 45 && currentIdx === 4) {
+      } else if (currentIdx === 4 && waterPct <= 45) {
         nextIdx = 0;
         autoAlertFired = false;
       }
@@ -585,36 +601,42 @@
       }
     }
 
-    // 1-Second Closed-Loop Hydraulic Physics Tick
+    // 500ms Closed-Loop Hydraulic Physics Tick
     setInterval(() => {
       let inflow = 0.0;
       if (stormActive) {
         stormPhase++;
-        // Storm surges strongly for 22 seconds, then tapers to light rain so pumps can recover it
         inflow = stormPhase < 22 ? 2.45 : 0.35;
       }
 
       let outflow = 0.0;
-      pumpStates.forEach((on, i) => { if (on) outflow += PUMP_RATES[i]; });
-      outflow += (gatePct / 100) * 1.45; // Spillway gravity discharge
-
-      const netDelta = inflow - outflow;
-      if (stormActive || outflow > 0.25) {
-        // Only apply passive drain if storm is active or pumps/high-gate are actively draining
-        const effectiveInflow = stormActive ? inflow : 0.22; // natural stream base inflow when dry
-        const actualNet = effectiveInflow - outflow;
-        waterPct = Math.max(8, Math.min(100, waterPct + actualNet * 0.5));
+      // Pumps only contribute outflow above the 10% intake sump floor
+      if (waterPct > 10) {
+        pumpStates.forEach((on, i) => { if (on) outflow += PUMP_RATES[i]; });
+      }
+      // Gravity spillway drains all the way down to 0.0%
+      if (waterPct > 0) {
+        outflow += (gatePct / 100) * 1.60;
       }
 
+      // Only apply movement when storm is active, pumps are running, or manual gate override is draining
+      const isActiveHydraulics = stormActive || pumpStates.some(Boolean) || (manualOverride && gatePct !== 15);
+      const effectiveInflow = stormActive ? inflow : 0.0;
+      const netDelta = isActiveHydraulics ? (effectiveInflow - outflow) : 0.0;
+
+      if (netDelta !== 0) {
+        waterPct = Math.max(0.0, Math.min(100.0, waterPct + netDelta * 0.5));
+      }
+
+      enforceSafetyInterlocks();
       evaluateStateMachine();
-      renderAll(stormActive ? (stormPhase < 22 ? 2.45 : 0.35) : 0.22, outflow);
+      renderAll(effectiveInflow, isActiveHydraulics ? outflow : 0.0);
     }, 500);
 
-    function renderAll(inflowRate = 0.22, outflowRate = 0.22) {
+    function renderAll(inflowRate = 0.0, outflowRate = 0.0) {
       const s = STATES[currentIdx];
       const net = inflowRate - outflowRate;
 
-      // Tank Visual
       const fill = document.getElementById('water-fill');
       fill.style.height = `${waterPct}%`;
       fill.classList.toggle('danger', waterPct > 80);
@@ -624,12 +646,11 @@
       document.getElementById('tank-meters').textContent = `${((waterPct / 100) * 7.5).toFixed(2)}m / 7.5m`;
       const rateEl = document.getElementById('tank-rate');
       rateEl.textContent = `${net >= 0 ? '+' : ''}${net.toFixed(2)}%/s`;
-      rateEl.style.color = net > 0.1 ? '#fca5a5' : net < -0.1 ? '#6ee7b7' : '#94a3b8';
+      rateEl.style.color = net > 0.05 ? '#fca5a5' : net < -0.05 ? '#6ee7b7' : '#94a3b8';
 
       document.getElementById('water-slider').value = Math.round(waterPct);
       document.getElementById('slider-readout').textContent = `${Math.round(waterPct)}%`;
 
-      // Header & Override Badges
       const pill = document.getElementById('header-pill');
       pill.className = 'live-pill' + (s.severity === 'warn' ? ' warn' : s.severity === 'crit' ? ' crit' : '');
       document.getElementById('header-pill-text').textContent = s.short;
@@ -640,23 +661,21 @@
       oTag.textContent = manualOverride ? 'MANUAL LOCKED' : 'AUTO-PLC';
       oTag.style.color = manualOverride ? 'var(--status-warn)' : 'var(--status-normal)';
 
-      // Stepper & Copy
       document.querySelectorAll('.step-chip').forEach((c, i) => c.classList.toggle('active', i === currentIdx));
       document.getElementById('dash-type').textContent = s.type;
       document.getElementById('dash-title').textContent = s.title;
       document.getElementById('dash-desc').textContent = s.desc;
 
-      // Hardware Cards & Telemetry
       const activeCount = pumpStates.filter(Boolean).length;
       const totalLps = pumpStates.reduce((acc, on, idx) => acc + (on ? (idx < 2 ? 1200 : 1500) : 0), 0);
       document.getElementById('tele-pumps').textContent = `${activeCount} / 4 ACTIVE`;
-      document.getElementById('tele-pumps-sub').textContent = `${totalLps.toLocaleString()} L/s Outflow`;
+      document.getElementById('tele-pumps-sub').textContent = waterPct <= 10 ? 'Dry-Run Cutoff (<=10%)' : `${totalLps.toLocaleString()} L/s Outflow`;
 
       document.getElementById('tele-gates').textContent = `${gatePct}% OPEN`;
-      document.getElementById('tele-gates-sub').textContent = gatePct === 0 ? 'Locked Closed' : `${((gatePct / 100) * 1.45).toFixed(2)}%/s Spill`;
+      document.getElementById('tele-gates-sub').textContent = gatePct === 0 ? 'Locked Closed' : `${((gatePct / 100) * 1.60).toFixed(2)}%/s Spill`;
 
       document.getElementById('tele-inflow').textContent = `${inflowRate.toFixed(2)}%/s`;
-      document.getElementById('tele-inflow-sub').textContent = stormActive ? (stormPhase < 22 ? 'Peak Cloudburst' : 'Receding Rain') : 'Base Stream';
+      document.getElementById('tele-inflow-sub').textContent = stormActive ? (stormPhase < 22 ? 'Peak Cloudburst' : 'Receding Rain') : 'Dry Weather';
 
       pumpStates.forEach((on, i) => {
         document.getElementById(`pump-${i}`).classList.toggle('running', on);
@@ -670,6 +689,10 @@
     }
 
     function togglePump(i) {
+      if (waterPct <= 10 && !pumpStates[i]) {
+        showToast('🛡️ Dry-Run Interlock: Water must be > 10% to start pumps');
+        return;
+      }
       manualOverride = true;
       pumpStates[i] = !pumpStates[i];
       const names = ['Alpha', 'Bravo', 'Charlie', 'Delta'];
@@ -709,6 +732,7 @@
 
     function manualLevelInject(val) {
       waterPct = parseFloat(val);
+      enforceSafetyInterlocks();
       evaluateStateMachine();
       renderAll();
     }
